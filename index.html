@@ -53,10 +53,12 @@ footer{text-align:center;color:var(--mut);font-size:13px;padding:0 16px 30px}
    folder : the folder name in your GitHub repo (contains index.html)
    ready  : true  = clickable card, false = greyed "Coming soon"        */
 const MODULES = [
-  { name:"endocrine", phase:"Phase I", sem:"Semester 3", desc:"Student portfolio for the Endocrine & Reproductive module.", folder:"endocrine", ready:true },
-  { name:"endocrine_IMP", phase:"Phase I", sem:"Semester 3", desc:"Student portfolio for the Endocrine & Reproductive module.", folder:"endocrine_IMP", ready:true },
-  { name:"S&F", phase:"Phase I", sem:"Semester 1", desc:"Student portfolio for the Structure & Function module.", folder:"S&F", ready:true },
-  { name:"S&F_IMP", phase:"Phase I", sem:"Semester 1", desc:"Student portfolio for the Structure & Function module.", folder:"S&F_IMP", ready:true }
+  { name:"cns_IMP", phase:"Phase I", sem:"Semester 3", desc:"Student portfolio for the CNS module.", folder:"cns_IMP", ready:true},
+  { name:"cns", phase:"Phase I", sem:"Semester 3", desc:"Student portfolio for the CNS module.", folder:"cns", ready:true },
+  { name:"endocrine", phase:"Phase I", sem:"Semester 3", desc:"Student portfolio for the Endocrine & Reproductive module.", folder:"endocrine", ready:false },
+  { name:"endocrine_IMP", phase:"Phase I", sem:"Semester 3", desc:"Student portfolio for the Endocrine & Reproductive module.", folder:"endocrine_IMP", ready:false },
+  { name:"S&F", phase:"Phase I", sem:"Semester 1", desc:"Student portfolio for the Structure & Function module.", folder:"S&F", ready:false },
+  { name:"S&F_IMP", phase:"Phase I", sem:"Semester 1", desc:"Student portfolio for the Structure & Function module.", folder:"S&F_IMP", ready:false }
 ];
 const grid=document.getElementById('grid');
 MODULES.forEach(m=>{
