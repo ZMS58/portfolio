@@ -278,36 +278,63 @@ function buildPdf(imgs){
 function wait(ms){return new Promise(function(r){setTimeout(r,ms)})}
 function frame(){return new Promise(function(r){requestAnimationFrame(function(){setTimeout(r,40)})})}
 var pdfBusy=false;
+async function paintPhotos(page,cv){
+  var ctx=cv.getContext('2d'),pr=page.getBoundingClientRect(),k=cv.width/Math.round(page.clientWidth||pr.width);
+  var list=$$('.ph',page).sort(function(a,b){return (parseInt(a.style.zIndex,10)||0)-(parseInt(b.style.zIndex,10)||0)});
+  for(var i=0;i<list.length;i++){
+    var ph=list[i],img=ph.querySelector('img');if(!img)continue;
+    try{if(img.decode)await img.decode()}catch(e){}
+    if(!img.naturalWidth)continue;
+    var r=ph.getBoundingClientRect(),ib=ph.closest('.ib'),br=(ib||page).getBoundingClientRect(),cs=getComputedStyle(ph);
+    var x=(r.left-pr.left)*k,y=(r.top-pr.top)*k,w=r.width*k,h=r.height*k,bw=(parseFloat(cs.borderTopWidth)||0)*k;
+    var ix=x+bw,iy=y+bw,iw=w-2*bw,ih=h-2*bw,dx=ix,dy=iy,dw=iw,dh=ih;
+    if(getComputedStyle(img).objectFit==='contain'){var s=Math.min(iw/img.naturalWidth,ih/img.naturalHeight);dw=img.naturalWidth*s;dh=img.naturalHeight*s;dx=ix+(iw-dw)/2;dy=iy+(ih-dh)/2}
+    ctx.save();ctx.beginPath();ctx.rect((br.left-pr.left)*k,(br.top-pr.top)*k,br.width*k,br.height*k);ctx.clip();
+    ctx.fillStyle='#fff';ctx.fillRect(x,y,w,h);
+    ctx.drawImage(img,dx,dy,dw,dh);
+    if(bw){ctx.strokeStyle=cs.borderTopColor;ctx.lineWidth=bw;ctx.strokeRect(x+bw/2,y+bw/2,w-bw,h-bw)}
+    ctx.restore();
+  }
+}
 async function savePdfFile(){
   if(pdfBusy)return;pdfBusy=true;
   var ov=document.createElement('div');ov.id='pdfov';
-  ov.style.cssText='position:fixed;inset:0;z-index:2147483647;background:#fff;display:flex;align-items:center;justify-content:center;text-align:center;font:600 17px/1.5 -apple-system,Arial,sans-serif;color:#1b2a6b;padding:20px';
-  ov.textContent='Preparing the PDF... please keep this page open';ov.style.zoom=uiZoom;
+  ov.style.cssText='position:fixed;inset:0;z-index:2147483647;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;font:600 17px/1.5 -apple-system,Arial,sans-serif;color:#1b2a6b;padding:20px';
+  ov.style.zoom=uiZoom;
+  var msg=document.createElement('div');msg.textContent='Preparing the PDF... please keep this page open';ov.appendChild(msg);
   document.body.appendChild(ov);
-  var sy=window.scrollY;
+  var sy=window.scrollY,blob=null;
   try{
     $$('input[type=text]').forEach(function(i){i.setAttribute('value',i.value)});
     root.classList.add('pdf');
     await frame();await frame();fitAll();await frame();fitAll();await frame();
     var pages=$$('.page'),imgs=[];
     var props=Array.prototype.slice.call(getComputedStyle(root)).filter(function(n){return n.indexOf('--')!==0});
-    var opt={includeStyleProperties:props,pixelRatio:2,skipFonts:true,backgroundColor:'#fff',filter:function(n){var c=n.classList;return !(c&&(c.contains('tools')||c.contains('x')||c.contains('rz')))}};
-    await htmlToImage.toCanvas(pages[0],opt); /* warm-up: Safari draws images blank on the first pass */
+    var opt={includeStyleProperties:props,pixelRatio:2,skipFonts:true,backgroundColor:'#fff',filter:function(n){var c=n.classList;return !(c&&(c.contains('tools')||c.contains('x')||c.contains('rz')||c.contains('ph')))}};
+    await htmlToImage.toCanvas(pages[0],opt); /* warm-up: Safari draws backgrounds blank on the first pass */
     for(var i=0;i<pages.length;i++){
-      ov.textContent='Preparing the PDF... page '+(i+1)+' / '+pages.length;
+      msg.textContent='Preparing the PDF... page '+(i+1)+' / '+pages.length;
       await frame();
       var cv=await htmlToImage.toCanvas(pages[i],opt);
+      await paintPhotos(pages[i],cv);
       imgs.push({bytes:b64Bytes(cv.toDataURL('image/jpeg',.92)),w:cv.width,h:cv.height});
       cv.width=cv.height=1;
     }
-    var blob=buildPdf(imgs),url=URL.createObjectURL(blob);
-    var a=document.createElement('a');a.href=url;a.download='Student_Portfolio.pdf';document.body.appendChild(a);a.click();
-    setTimeout(function(){a.remove();URL.revokeObjectURL(url)},60000);
+    blob=buildPdf(imgs);
   }catch(e){
     alert('Could not create the PDF: '+(e&&e.message?e.message:e)+'\nTry opening this file in Safari, or use a computer.');
   }finally{
-    root.classList.remove('pdf');ov.remove();fitAll();window.scrollTo(0,sy);pdfBusy=false;
+    root.classList.remove('pdf');fitAll();window.scrollTo(0,sy);pdfBusy=false;
   }
+  if(!blob){ov.remove();return}
+  var url=URL.createObjectURL(blob),name='Student_Portfolio.pdf';
+  ov.textContent='';
+  var h=document.createElement('div');h.textContent='Your PDF is ready ('+(Math.round(blob.size/104857.6)/10)+' MB)';h.style.marginBottom='14px';ov.appendChild(h);
+  function btn(t,primary,fn){var b=document.createElement('button');b.type='button';b.textContent=t;b.style.cssText='display:block;width:100%;max-width:320px;margin:8px auto;padding:14px 16px;font:600 17px -apple-system,Arial,sans-serif;border-radius:10px;border:1px solid #1b2a6b;'+(primary?'background:#1b2a6b;color:#fff':'background:#fff;color:#1b2a6b');b.addEventListener('click',fn);ov.appendChild(b)}
+  btn('Download PDF',true,function(){var a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();setTimeout(function(){a.remove()},1000)});
+  btn('Open / Share',false,function(){var f=null;try{f=new File([blob],name,{type:'application/pdf'})}catch(e){}
+    if(f&&navigator.canShare&&navigator.canShare({files:[f]})){navigator.share({files:[f],title:name}).catch(function(){})}else{window.open(url,'_blank')}});
+  btn('Close',false,function(){ov.remove();setTimeout(function(){URL.revokeObjectURL(url)},120000)});
 }
 function needsPdfFile(){var u=navigator.userAgent||'',p=navigator.platform||'';return /iPhone|iPad|iPod|Android/.test(u)||/iPhone|iPad|iPod/.test(p)||(p==='MacIntel'&&navigator.maxTouchPoints>1)||(window.matchMedia&&matchMedia('(pointer:coarse)').matches)}
 $('#bPdf').addEventListener('click',function(){if(needsPdfFile()||/[?&]pdffile/.test(location.search)){savePdfFile()}else{fitAll();window.print()}});
