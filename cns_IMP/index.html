@@ -157,20 +157,30 @@ function layout(ib){
 }
 function readImg(file){
   return new Promise(function(res,rej){
-    var fr=new FileReader();
-    fr.onerror=rej;
-    fr.onload=function(){
-      var im=new Image();
-      im.onerror=rej;
-      im.onload=function(){
-        var M=1800,w=im.naturalWidth,h=im.naturalHeight,k=Math.min(1,M/Math.max(w,h));
-        var c=document.createElement('canvas');c.width=Math.round(w*k);c.height=Math.round(h*k);
-        var x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);
-        res(c.toDataURL('image/jpeg',.86));
-      };
-      im.src=fr.result;
-    };
-    fr.readAsDataURL(file);
+    var M=1800;
+    function draw(src,w,h){
+      var k=Math.min(1,M/Math.max(w,h)),c=document.createElement('canvas');
+      c.width=Math.max(1,Math.round(w*k));c.height=Math.max(1,Math.round(h*k));
+      var x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(src,0,0,c.width,c.height);
+      var d=c.toDataURL('image/jpeg',.86);c.width=c.height=1;
+      if(!d||d.length<100)throw new Error('empty');
+      res(d);
+    }
+    function viaReader(){
+      var fr=new FileReader();fr.onerror=function(){rej(new Error('read'))};
+      fr.onload=function(){var im=new Image();im.onerror=function(){rej(new Error('decode'))};
+        im.onload=function(){try{draw(im,im.naturalWidth,im.naturalHeight)}catch(e){rej(e)}};im.src=fr.result};
+      fr.readAsDataURL(file);
+    }
+    function viaImage(){
+      var u=URL.createObjectURL(file),im=new Image();
+      im.onload=function(){try{draw(im,im.naturalWidth,im.naturalHeight)}catch(e){viaReader();return}finally{URL.revokeObjectURL(u)}};
+      im.onerror=function(){URL.revokeObjectURL(u);viaReader()};
+      im.src=u;
+    }
+    if(window.createImageBitmap){
+      createImageBitmap(file).then(function(b){try{draw(b,b.width,b.height)}catch(e){viaImage();return}finally{if(b.close)b.close()}}).catch(viaImage);
+    }else viaImage();
   });
 }
 function addPhoto(ib,src){
@@ -182,9 +192,12 @@ document.addEventListener('change',function(e){
   var t=e.target;
   if(t.type==='file'&&t.closest('.ib')){
     var ib=t.closest('.ib'),files=Array.prototype.slice.call(t.files);t.value='';
-    Promise.all(files.map(readImg)).then(function(list){
-      list.forEach(function(s){addPhoto(ib,s)});layout(ib);progress();
-    }).catch(function(){alert('Could not read one of the images.')});
+    Promise.all(files.map(function(f){return readImg(f).then(function(s){return{ok:s}},function(){return{bad:f.name||'image'}})})).then(function(list){
+      var n=0,bad=[];
+      list.forEach(function(r){if(r.ok){addPhoto(ib,r.ok);n++}else bad.push(r.bad)});
+      if(n){layout(ib);progress()}
+      if(bad.length)alert('Could not read: '+bad.join(', ')+'\nTry saving it as JPG or PNG and add it again.');
+    });
   }
 });
 document.addEventListener('click',function(e){
@@ -334,7 +347,7 @@ async function savePdfFile(){
   function btn(t,primary,fn){var b=document.createElement('button');b.type='button';b.textContent=t;b.style.cssText='display:block;width:100%;max-width:320px;margin:8px auto;padding:14px 16px;font:600 17px -apple-system,Arial,sans-serif;border-radius:10px;border:1px solid #1b2a6b;'+(primary?'background:#1b2a6b;color:#fff':'background:#fff;color:#1b2a6b');b.addEventListener('click',fn);ov.appendChild(b)}
   btn('Open / Share',true,function(){var f=null;try{f=new File([blob],name,{type:'application/pdf'})}catch(e){}
     if(f&&navigator.canShare&&navigator.canShare({files:[f]})){navigator.share({files:[f],title:name}).catch(function(){})}else{window.open(url,'_blank')}});
-  btn('Print (PC recommended)',false,function(){fitAll();window.print()});
+  btn('Print (iPhone unstable) [less size]',false,function(){fitAll();window.print()});
   btn('Close',false,function(){ov.remove();setTimeout(function(){URL.revokeObjectURL(url)},120000)});
 }
 function needsPdfFile(){var u=navigator.userAgent||'',p=navigator.platform||'';return /iPhone|iPad|iPod|Android/.test(u)||/iPhone|iPad|iPod/.test(p)||(p==='MacIntel'&&navigator.maxTouchPoints>1)||(window.matchMedia&&matchMedia('(pointer:coarse)').matches)}
