@@ -51,10 +51,10 @@ footer{text-align:center;color:var(--mut);font-size:13px;padding:0 16px 30px}
 <script>
 /* ===== EDIT THIS LIST ONLY =====
    folder : the folder name in your GitHub repo (contains index.html)
-   ready  : true  = clickable card, false = greyed "Coming soon"        */
+   ready  : true  = clickable card, false = greyed "Not now"        */
 const MODULES = [
-  { name:"cns_IMP", phase:"Phase I", sem:"Semester 3", desc:"Student portfolio for the CNS module.", folder:"cns_IMP", ready:true},
   { name:"cns", phase:"Phase I", sem:"Semester 3", desc:"Student portfolio for the CNS module.", folder:"cns", ready:true },
+  { name:"cns_IMP", phase:"Phase I", sem:"Semester 3", desc:"Student portfolio for the CNS module.", folder:"cns_IMP", ready:true},
   { name:"endocrine", phase:"Phase I", sem:"Semester 3", desc:"Student portfolio for the Endocrine & Reproductive module.", folder:"endocrine", ready:false },
   { name:"endocrine_IMP", phase:"Phase I", sem:"Semester 3", desc:"Student portfolio for the Endocrine & Reproductive module.", folder:"endocrine_IMP", ready:false },
   { name:"S&F", phase:"Phase I", sem:"Semester 1", desc:"Student portfolio for the Structure & Function module.", folder:"S&F", ready:false },
@@ -68,7 +68,7 @@ MODULES.forEach(m=>{
   const tag=document.createElement('span');tag.className='tag';tag.textContent=m.phase+' · '+m.sem;
   const h=document.createElement('h3');h.textContent=m.name;
   const p=document.createElement('p');p.textContent=m.desc;
-  const b=document.createElement('span');b.className='go';b.textContent=m.ready?'Open portfolio →':'Coming soon';
+  const b=document.createElement('span');b.className='go';b.textContent=m.ready?'Open portfolio →':'Not now';
   el.append(tag,h,p,b);grid.appendChild(el);
 });
 </script>
