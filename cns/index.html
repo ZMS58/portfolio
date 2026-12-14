@@ -48,10 +48,6 @@ input:focus,textarea:focus{border-color:var(--bc);box-shadow:0 0 0 2px color-mix
 .ib .tools{position:absolute;right:1.5mm;top:1.5mm;display:flex;flex-direction:column;gap:1mm;z-index:100000;align-items:flex-end}
 .ib .tools button{font:9px/1.1 "Segoe UI",Arial,sans-serif;background:var(--bc);color:#fff;border:0;border-radius:4px;padding:4px 6px;cursor:pointer;opacity:.92}
 .ib .eq{display:none}.ib.multi .eq{display:block}
-.ib.split .area{display:flex;gap:2mm}
-.ib.split .slot{position:relative;flex:1 1 0;min-width:0;border:1.6px dashed var(--bc);background:color-mix(in srgb,var(--bc) 6%,#fff);border-radius:2mm;overflow:hidden}
-.ib.split .slot.has{border-style:solid}
-.ib.split{border:0;background:none}
 .ph{position:absolute;touch-action:none;cursor:move;user-select:none;-webkit-user-select:none;border:1px solid color-mix(in srgb,var(--bc) 50%,transparent);background:#fff}
 .ph img{width:100%;height:100%;display:block;object-fit:fill;pointer-events:none}
 .ph.fit img{object-fit:contain}
@@ -102,7 +98,6 @@ table.ws{width:100%;border-collapse:collapse;flex:none;table-layout:fixed}
  .page{margin:0;box-shadow:none;width:210mm;height:296.6mm;break-after:page;break-inside:avoid}
  .page:last-child{break-after:auto}
  .ib.has{border:0;background:none}
- .ib.split .slot.has{border:0;background:none}
  input,textarea{border-color:transparent!important;box-shadow:none!important}
 }
 
@@ -110,7 +105,6 @@ html.pdf body{background:#fff}
 html.pdf #bar,html.pdf .tools,html.pdf .x,html.pdf .rz{display:none!important}
 html.pdf .page{margin:0;box-shadow:none;width:210mm;height:297mm;overflow:hidden}
 html.pdf .ib.has{border:0;background:none}
-html.pdf .ib.split .slot.has{border:0;background:none}
 html.pdf input,html.pdf textarea{border-color:transparent!important;box-shadow:none!important}
 @media print{#pdfov{display:none!important}}
 </style><style id="fmcss">
@@ -291,40 +285,11 @@ function progress(){
   });
   var n=Object.keys(ids).length,k=Object.keys(done).length,p=n?Math.round(k*100/n):0;
   $('#pt').textContent=k+' / '+n+' cards filled ('+p+'%)';$('#pf').style.width=p+'%';var _pc=document.getElementById('ptc');if(_pc)_pc.textContent=k+'/'+n+' \u00b7 '+p+'%';
-  $$('.ib').forEach(function(b){var c=$$('.ph',b).length;b.classList.toggle('has',c>0);b.classList.toggle('multi',c>1);$$('.slot',b).forEach(function(s){s.classList.toggle('has',$$('.ph',s).length>0)})});
+  $$('.ib').forEach(function(b){var c=$$('.ph',b).length;b.classList.toggle('has',c>0);b.classList.toggle('multi',c>1)});
 }
 /* ---------- photos ---------- */
-/* a very wide photo box is split into two equal frames side by side;
-   tall / near-square boxes keep the single frame they always had */
-var SPLIT_MIN=1.6;
-function phSlots(ib){var a=$('.area',ib);return a?$$('.slot',a):[]}
-function phTarget(ib){
-  var s=phSlots(ib);if(!s.length)return $('.area',ib);
-  var best=s[0],bn=Infinity;
-  s.forEach(function(sl){var n=$$('.ph',sl).length;if(n<bn){bn=n;best=sl}});
-  return best;
-}
-function phEnsure(ib){
-  var r=ib.getBoundingClientRect();if(!r.width||!r.height)return;
-  var a=$('.area',ib);if(!a)return;
-  var want=(r.width/r.height)>=SPLIT_MIN;
-  if(want===ib.classList.contains('split'))return;
-  var phs=$$('.ph',a);
-  if(want){
-    var s1=document.createElement('div'),s2=document.createElement('div');
-    s1.className='slot';s2.className='slot';
-    a.appendChild(s1);a.appendChild(s2);
-    ib.classList.add('split');
-    phs.forEach(function(p){phTarget(ib).appendChild(p)});
-  }else{
-    $$('.slot',a).forEach(function(sl){$$('.ph',sl).forEach(function(p){a.appendChild(p)});sl.remove()});
-    ib.classList.remove('split');
-  }
-  layout(ib);
-}
-function phEnsureAll(){$$('.ib').forEach(phEnsure);progress()}
-function layoutIn(a){
-  var ph=$$('.ph',a),n=ph.length;if(!n)return;
+function layout(ib){
+  var a=$('.area',ib),ph=$$('.ph',a),n=ph.length;if(!n)return;
   var r=a.getBoundingClientRect(),asp=(r.width||1)/(r.height||1);
   var cols=Math.min(n,Math.max(1,Math.round(Math.sqrt(n*asp)))),rows=Math.ceil(n/cols);
   ph.forEach(function(p,i){
@@ -332,12 +297,6 @@ function layoutIn(a){
     p.style.left=(col*100/inRow)+'%';p.style.top=(row*100/rows)+'%';p.style.width=(100/inRow)+'%';p.style.height=(100/rows)+'%';
   });
 }
-function layout(ib){
-  var s=phSlots(ib);
-  if(s.length){s.forEach(layoutIn);return}
-  layoutIn($('.area',ib));
-}
-window.phTarget=phTarget;window.phLayout=layout;window.phEnsureAll=phEnsureAll;window.phSync=progress;
 function readImg(file){
   return new Promise(function(res,rej){
     var M=1800;
@@ -369,7 +328,7 @@ function readImg(file){
 function addPhoto(ib,src){
   var d=document.createElement('div');d.className='ph';d.style.zIndex=++Z;
   d.innerHTML='<img alt="" draggable="false"><button class="x" type="button" title="Delete image">\u2715</button><i class="rz"></i>';
-  d.firstChild.src=src;(phTarget(ib)||$('.area',ib)).appendChild(d);
+  d.firstChild.src=src;$('.area',ib).appendChild(d);
 }
 document.addEventListener('change',function(e){
   var t=e.target;
@@ -415,7 +374,7 @@ document.addEventListener('input',function(e){
   var t=e.target;
   if(t.matches&&t.matches('main input[type=text],main textarea')){fit(t);progress()}
 });
-window.addEventListener('resize',function(){phEnsureAll();fitAll()});window.addEventListener('beforeprint',function(){phEnsureAll();fitAll()});
+window.addEventListener('resize',fitAll);window.addEventListener('beforeprint',fitAll);
 /* ---------- theme ---------- */
 function applyInk(v){root.style.setProperty('--ink',v);setTimeout(fitAll,0)}
 ['input','change','focusout'].forEach(function(ev){
@@ -539,7 +498,7 @@ async function savePdfFile(){
 function needsPdfFile(){var u=navigator.userAgent||'',p=navigator.platform||'';return /iPhone|iPad|iPod|Android/.test(u)||/iPhone|iPad|iPod/.test(p)||(p==='MacIntel'&&navigator.maxTouchPoints>1)||(window.matchMedia&&matchMedia('(pointer:coarse)').matches)}
 $('#bPdf').addEventListener('click',function(){savePdfFile()});
 $('#bReset').addEventListener('click',reset);
-function init(){phEnsureAll();fitAll()}
+function init(){progress();fitAll()}
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(init);
 window.addEventListener('load',init);init();
 })();
@@ -562,7 +521,7 @@ window.addEventListener('load',init);init();
   function ibs(){ return Array.prototype.slice.call(document.querySelectorAll('.ib')) }
   function $all(s,r){ return Array.prototype.slice.call((r||document).querySelectorAll(s)) }
   function collect(){
-    var d={v:2,sp:1,t:[],a:[],c:{},ph:{}};
+    var d={v:2,t:[],a:[],c:{},ph:{}};
     $all('main input[type=text]').forEach(function(i){d.t.push(i.value)});
     $all('main textarea').forEach(function(t){d.a.push(t.value)});
     var cb=document.getElementById('cB'), ci=document.getElementById('cI');
@@ -579,7 +538,7 @@ window.addEventListener('load',init);init();
   }
   /* same payload with the heavy data URLs taken out (placement kept) */
   function strip(d){
-    var o={v:2,sp:1,t:d.t,a:d.a,c:d.c,ph:{}};
+    var o={v:2,t:d.t,a:d.a,c:d.c,ph:{}};
     Object.keys(d.ph).forEach(function(k){
       o.ph[k]=d.ph[k].map(function(p){return {l:p.l,t:p.t,w:p.w,h:p.h,z:p.z}});
     });
@@ -816,13 +775,9 @@ window.addEventListener('load',init);init();
           if(l)el.style.left=l; if(tp)el.style.top=tp; if(w)el.style.width=w; if(h)el.style.height=h;
           el.innerHTML=PH_HTML;
           el.querySelector('img').src=p.s;
-          (window.phTarget?window.phTarget(ib):ib.querySelector('.area')).appendChild(el);
+          ib.querySelector('.area').appendChild(el);
         });
       });
-      if(window.phEnsureAll)window.phEnsureAll();
-      /* older saves were laid out in one frame: re-tile them inside the new frames */
-      if(!d.sp&&window.phLayout){ibs().forEach(function(ib){if(ib.classList.contains('split'))window.phLayout(ib)})}
-      if(window.phSync)window.phSync();
       say('\u0627\u062a\u0631\u062c\u0639 \u2713');
       photoSig=sig(domPhotos());
       hydrating=false; ready=true;
