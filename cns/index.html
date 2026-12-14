@@ -249,10 +249,10 @@ html.pdf #barMenu{display:none!important}
    counter-scaled to keep a constant size on screen: the delete button and the resize grip
    at about 30 screen px, and "+ Add image" at a label of about 12 screen px. All three are
    already hidden in print and in the PDF, and a transform never moves document content. */
-html{--uiz:1;--uix:1}
-.ib .tools{transform:scale(min(var(--uiz),2.7));transform-origin:top right}
-.ph .x{transform:scale(min(var(--uix),3.4));transform-origin:top left}
-.ph .rz{transform:scale(min(var(--uix),3.4));transform-origin:bottom right}
+html{--u:1}
+.ib .tools{transform:scale(min(var(--u)*1.34,2.7));transform-origin:top right}
+.ph .x{transform:scale(min(var(--u)*1.66,3.4));transform-origin:top left}
+.ph .rz{transform:scale(var(--u));transform-origin:bottom right}
 /* ===== long titles wrap instead of shrinking to a speck =====
    a title field is an auto-growing textarea: one line tall, exactly like the text input
    it replaces, and it takes a second line when the text needs one */
@@ -462,7 +462,7 @@ var _bs=$('#bSave'); if(_bs) _bs.addEventListener('click',saveHTML);
 
 /* ---------- phone: show the same A4 layout as the PC ---------- */
 var barEl=document.getElementById('bar'),uiZoom=1;
-function ctrlZoom(){var sc=window.visualViewport?window.visualViewport.scale:1,k=(sc>0&&sc<0.99)?sc:1;root.style.setProperty('--uiz',k<1?(1.34/k).toFixed(3):1);root.style.setProperty('--uix',k<1?(1.66/k).toFixed(3):1)}
+function ctrlZoom(){var sc=window.visualViewport?window.visualViewport.scale:1,k=(sc>0&&sc<0.99)?sc:1;root.style.setProperty('--u',k<1?(1/k).toFixed(3):1)}
 function setUiZoom(){var sc=window.visualViewport?window.visualViewport.scale:1;if(sc>0&&sc<0.99){uiZoom=1/sc;barEl.style.zoom=uiZoom;barEl.classList.add('phone')}else{barEl.classList.remove('phone')}ctrlZoom();if(window.markBar)markBar()}
 window.addEventListener('load',function(){setTimeout(setUiZoom,300)});
 window.addEventListener('orientationchange',function(){barEl.style.zoom='';setTimeout(setUiZoom,600)});
