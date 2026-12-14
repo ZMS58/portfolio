@@ -243,8 +243,27 @@ html.pdf #bar a#bHome{display:none!important}
 #bar.phone #barStat,#bar.compact #barStat{order:0;padding:7px 10px 3px;color:#8a9ab5;font-size:11.5px;text-align:left;white-space:normal}
 @media print{#barMenu{display:none!important}}
 html.pdf #barMenu{display:none!important}
+</style><style id="fixes2">
+/* ===== phone A4 view: the photo controls keep a constant, tappable size =====
+   at the phone's A4 view one CSS px is about half a screen px, so the photo controls are
+   counter-scaled to keep a constant size on screen: the delete button and the resize grip
+   at about 30 screen px, and "+ Add image" at a label of about 12 screen px. All three are
+   already hidden in print and in the PDF, and a transform never moves document content. */
+html{--u:1}
+.ib .tools{transform:scale(min(var(--u)*1.34,2.7));transform-origin:top right}
+.ph .x{transform:scale(min(var(--u)*1.66,3.4));transform-origin:top left}
+.ph .rz{transform:scale(var(--u));transform-origin:bottom right}
+/* ===== long titles wrap instead of shrinking to a speck =====
+   a title field is an auto-growing textarea: one line tall, exactly like the text input
+   it replaces, and it takes a second line when the text needs one */
+main textarea.tw{flex:none;width:100%;min-width:0;height:8.6mm;min-height:0;overflow:hidden;resize:none;line-height:1.25}
+.f.inl textarea.tw{flex:1 1 0}
+/* ===== the ... menu panel: room under the saved-status line so it never sits on the edge ===== */
+#bar #barStat{line-height:1.35}
+#bar.phone #barStat,#bar.compact #barStat{padding:6px 10px 6px}
+#bar.phone.mopen #barMenu,#bar.compact.mopen #barMenu{padding-bottom:10px}
 </style></head><body><div id="bar"><a id="bHome" href="../" title="Back to the homepage · الرئيسية"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.6 12 3.2l9 7.4M5.6 9.6V21h12.8V9.6"/></svg><span class="hl">Home</span></a><div class="pg"><span id="pt">0 / 0 cards filled (0%)</span><span id="ptc">0/0 · 0%</span><div class="trk"><i id="pf"></i></div></div><button id="bPdf" type="button" title="Save the portfolio as a PDF">Save PDF</button><button id="bReset" type="button" title="Reset every entry">Reset</button><button id="bMenu" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="barMenu" aria-label="More options" title="More options"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg></button><div id="barMenu" role="menu"><div class="mm-head">More</div><div class="mm-body"></div></div></div>
-<main><section class="page cover"><div class="lh"><div class="lg"></div></div><div class="ct"><div class="ttl"><h1>Undergraduate Zagazig medical student portfolio 2026-2027</h1><p>(2023 bylaw)</p></div><div class="ill"></div><div class="det"><div class="r"><b>Student name:</b><input type="text" dir="auto" value="" data-def=""></div><div class="r"><b>Group:</b><input type="text" dir="auto" value="" data-def=""></div><div class="r"><b>Phase:</b><input class="s" type="text" dir="auto" value="I" data-def="I"><b>Semester:</b><input class="s" type="text" dir="auto" value="S3" data-def="S3"></div><div class="r"><b>Module:</b><input type="text" dir="auto" value="Nervous &amp; Behaviour System" data-def="Nervous &amp; Behaviour System"></div><div class="r"><b>Mentor name:</b><input type="text" dir="auto" value="" data-def=""></div></div></div></section>
+<main><section class="page cover"><div class="lh"><div class="lg"></div></div><div class="ct"><div class="ttl"><h1>Undergraduate Zagazig medical student portfolio 2026–2027</h1><p>(2023 bylaw)</p></div><div class="ill"></div><div class="det"><div class="r"><b>Student name:</b><input type="text" dir="auto" value="" data-def=""></div><div class="r"><b>Group:</b><input type="text" dir="auto" value="" data-def=""></div><div class="r"><b>Phase:</b><input class="s" type="text" dir="auto" value="I" data-def="I"><b>Semester:</b><input class="s" type="text" dir="auto" value="S3" data-def="S3"></div><div class="r"><b>Module:</b><input type="text" dir="auto" value="Nervous &amp; Behaviour System" data-def="Nervous &amp; Behaviour System"></div><div class="r"><b>Mentor name:</b><input type="text" dir="auto" value="" data-def=""></div></div></div></section>
 <section class="page big"><div class="lh"><div class="lg"></div></div><div class="pc"><h2 class="hd">The Objectives of the student portfolio:</h2><ol class="obj"><li>Provide documented evidence of students’ participation and engagement in practical and educational activities conducted under faculty supervision.</li><li>Support directed self-learning through structured academic tasks and learning activities assigned by faculty and documented within the portfolio.</li><li>Promote self-directed learning by encouraging students to undertake independent learning activities and provide evidence of their learning and achievements.</li><li>Develop reflective learning skills through structured self-reflection on students’ performance, learning experiences, strengths, and areas for improvement, supporting professional growth and lifelong learning.</li><li>Document formative feedback and selected graded components to support monitoring of students’ progress and achievement of the intended learning outcomes.</li></ol><div class="sec"><h2 class="hd"><u>Evidence of Learning Activities</u> <span class="mk" style="font-size:17pt">(2.25 marks)</span></h2></div><p class="tx" style="font-size:13.5pt;line-height:1.4"><b>1-Students are required to upload one quiz or assignment completed during the lectures of each speciality, as evidence of their participation and learning.</b></p></div></section>
 <section class="page "><div class="lh"><div class="lg"></div></div><div class="pc"><div class="stack "><div class="card" data-cid="lec1"><div class="kick">Anatomy lecture</div><div class="ch"><span>Anatomy</span><span class="mk">(0.25 mark)</span></div><div class="cb"><div class="fl"><label class="f "><b>1. Title of the Lecture</b><input type="text" dir="auto" value=""></label><label class="f "><b>2. Date of attendance</b><input type="text" dir="auto" value=""></label><label class="f g"><b>3. Brief description of the session content</b><textarea dir="auto"></textarea></label><label class="f g"><b>4. What did you learn from this session?</b><textarea dir="auto"></textarea></label></div><div class="ib " style="--ar:.42"><span class="lb">quiz</span><div class="area"></div><div class="tools"><button type="button" class="add">＋ Add image</button><button type="button" class="eq">Equalize</button></div><input type="file" accept="image/*" multiple hidden></div></div></div><div class="card" data-cid="lec2"><div class="ch"><span>Physiology</span><span class="mk">(0.25 mark)</span></div><div class="cb"><div class="fl"><label class="f "><b>1. Title of the Lecture</b><input type="text" dir="auto" value=""></label><label class="f "><b>2. Date of attendance</b><input type="text" dir="auto" value=""></label><label class="f g"><b>3. Brief description of the session content</b><textarea dir="auto"></textarea></label><label class="f g"><b>4. What did you learn from this session?</b><textarea dir="auto"></textarea></label></div><div class="ib " style="--ar:.42"><span class="lb">quiz</span><div class="area"></div><div class="tools"><button type="button" class="add">＋ Add image</button><button type="button" class="eq">Equalize</button></div><input type="file" accept="image/*" multiple hidden></div></div></div></div></div></section>
 <section class="page "><div class="lh"><div class="lg"></div></div><div class="pc"><div class="stack "><div class="card" data-cid="lec3"><div class="ch"><span>Histology</span><span class="mk">(0.25 mark)</span></div><div class="cb"><div class="fl"><label class="f "><b>1. Title of the Lecture</b><input type="text" dir="auto" value=""></label><label class="f "><b>2. Date of attendance</b><input type="text" dir="auto" value=""></label><label class="f g"><b>3. Brief description of the session content</b><textarea dir="auto"></textarea></label><label class="f g"><b>4. What did you learn from this session?</b><textarea dir="auto"></textarea></label></div><div class="ib " style="--ar:.42"><span class="lb">Quiz</span><div class="area"></div><div class="tools"><button type="button" class="add">＋ Add image</button><button type="button" class="eq">Equalize</button></div><input type="file" accept="image/*" multiple hidden></div></div></div><div class="band"><p class="tx"><b>– Students are required to select one practical session from each subject (e.g., Anatomy, Physiology, Histology, Biochemistry) and document it as follows:</b></p></div><div class="card" data-cid="pr1"><div class="ch"><span>Anatomy</span><span class="mk">(0.25 mark)</span></div><div class="cb"><div class="fl"><label class="f "><b>5. Title of the practical session</b><input type="text" dir="auto" value=""></label><label class="f "><b>6. Date of attendance</b><input type="text" dir="auto" value=""></label><label class="f g"><b>7. Brief description of the session content</b><textarea dir="auto"></textarea></label><label class="f g"><b>8. What did you learn from this session?</b><textarea dir="auto"></textarea></label></div><div class="ib " style="--ar:.42"><span class="lb"></span><div class="area"></div><div class="tools"><button type="button" class="add">＋ Add image</button><button type="button" class="eq">Equalize</button></div><input type="file" accept="image/*" multiple hidden></div></div></div></div></div></section>
@@ -269,7 +288,36 @@ html.pdf #barMenu{display:none!important}
 var $=function(s,r){return (r||document).querySelector(s)},$$=function(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))};
 var DEF={bc:'#2f6fb5',ink:'#000000'},Z=10,MIN=8,root=document.documentElement;
 /* ---------- auto-shrinking text ---------- */
+/* a title that is too long wraps onto another line instead of shrinking to a speck:
+   it keeps the normal size for up to three lines, then shrinks to a readable floor
+   of 11px and grows the box rather than shrinking further. Short titles are untouched. */
+function fitWrap(el){
+  var MIN=11,MAXL=3;
+  el.style.fontSize='';el.style.height='8.6mm';
+  var lh=parseFloat(getComputedStyle(el).lineHeight)||20,fs=parseFloat(getComputedStyle(el).fontSize)||14;
+  var need=el.scrollHeight,lines=Math.max(1,Math.round(need/lh)),guard=0;
+  while(lines>MAXL&&fs>MIN&&guard++<40){
+    fs-=1;el.style.fontSize=fs+'px';
+    lh=parseFloat(getComputedStyle(el).lineHeight)||fs*1.25;need=el.scrollHeight;lines=Math.max(1,Math.round(need/lh));
+  }
+  if(lines>1)el.style.height=(need+2)+'px';
+}
+/* single-line title fields become auto-growing textareas (same box, same look) */
+function wrapTitles(){
+  $$('main label.f > b').forEach(function(b){
+    if(!/Title of the/i.test(b.textContent||''))return;
+    var inp=b.parentNode.querySelector('input[type=text]');
+    if(!inp)return;
+    var ta=document.createElement('textarea');
+    ta.className='tw';ta.setAttribute('data-wrap','1');
+    ta.setAttribute('dir',inp.getAttribute('dir')||'auto');
+    if(inp.hasAttribute('data-def'))ta.setAttribute('data-def',inp.getAttribute('data-def'));
+    ta.value=inp.value||'';
+    inp.parentNode.replaceChild(ta,inp);
+  });
+}
 function fit(el){
+  if(el.hasAttribute&&el.hasAttribute('data-wrap')){fitWrap(el);return}
   el.style.fontSize='';
   var s=parseFloat(getComputedStyle(el).fontSize),g=0;
   var bad=function(){return el.tagName==='TEXTAREA'?el.scrollHeight>el.clientHeight+1:el.scrollWidth>el.clientWidth+1};
@@ -401,11 +449,12 @@ function saveHTML(){
   setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},1500);
 }
 function reset(){
-  if(!confirm('Reset everything? All text, photos and colors will be cleared.'))return;
+  if(!confirm('Reset everything? All text and photos will be cleared.'))return;
   $$('main input[type=text],main textarea').forEach(function(i){i.value=i.hasAttribute('data-def')?i.getAttribute('data-def'):'';i.style.fontSize='';if(i.tagName==='TEXTAREA')i.textContent=''});
   $$('.ph').forEach(function(p){p.remove()});
   root.removeAttribute('style');root.classList.remove('t');
   inkBlack();
+  setUiZoom();
   progress();fitAll();
 }
 var _bs=$('#bSave'); if(_bs) _bs.addEventListener('click',saveHTML);
@@ -413,9 +462,11 @@ var _bs=$('#bSave'); if(_bs) _bs.addEventListener('click',saveHTML);
 
 /* ---------- phone: show the same A4 layout as the PC ---------- */
 var barEl=document.getElementById('bar'),uiZoom=1;
-function setUiZoom(){var sc=window.visualViewport?window.visualViewport.scale:1;if(sc>0&&sc<0.99){uiZoom=1/sc;barEl.style.zoom=uiZoom;barEl.classList.add('phone')}else{barEl.classList.remove('phone')}if(window.markBar)markBar()}
+function ctrlZoom(){var sc=window.visualViewport?window.visualViewport.scale:1,k=(sc>0&&sc<0.99)?sc:1;root.style.setProperty('--u',k<1?(1/k).toFixed(3):1)}
+function setUiZoom(){var sc=window.visualViewport?window.visualViewport.scale:1;if(sc>0&&sc<0.99){uiZoom=1/sc;barEl.style.zoom=uiZoom;barEl.classList.add('phone')}else{barEl.classList.remove('phone')}ctrlZoom();if(window.markBar)markBar()}
 window.addEventListener('load',function(){setTimeout(setUiZoom,300)});
 window.addEventListener('orientationchange',function(){barEl.style.zoom='';setTimeout(setUiZoom,600)});
+if(window.visualViewport)window.visualViewport.addEventListener('resize',ctrlZoom);
 /* ---------- PDF without browser print (iPhone / Android) ---------- */
 function b64Bytes(d){var x=atob(d.split(',')[1]),n=x.length,u=new Uint8Array(n);for(var i=0;i<n;i++)u[i]=x.charCodeAt(i);return u}
 function buildPdf(imgs){
@@ -497,19 +548,19 @@ async function savePdfFile(){
     root.classList.remove('pdf');fitAll();window.scrollTo(0,sy);pdfBusy=false;
   }
   if(!blob){ov.remove();return}
-  var url=URL.createObjectURL(blob),name='Student_Portfolio.pdf';
+  var url=URL.createObjectURL(blob),name='Student_Portfolio_CNS_IMP.pdf';
   ov.textContent='';
   var h=document.createElement('div');h.textContent='Your PDF is ready ('+(Math.round(blob.size/104857.6)/10)+' MB)';h.style.marginBottom='14px';ov.appendChild(h);
-  function btn(t,primary,fn){var b=document.createElement('button');b.type='button';b.textContent=t;b.style.cssText='display:block;width:100%;max-width:320px;margin:8px auto;padding:14px 16px;font:600 17px -apple-system,Arial,sans-serif;border-radius:10px;border:1px solid #1b2a6b;'+(primary?'background:#1b2a6b;color:#fff':'background:#fff;color:#1b2a6b');b.addEventListener('click',fn);ov.appendChild(b)}
+  function btn(t,primary,fn,tip){var b=document.createElement('button');b.type='button';b.textContent=t;if(tip)b.title=tip;b.style.cssText='display:block;width:100%;max-width:320px;margin:8px auto;padding:14px 16px;font:600 17px -apple-system,Arial,sans-serif;border-radius:10px;border:1px solid #1b2a6b;'+(primary?'background:#1b2a6b;color:#fff':'background:#fff;color:#1b2a6b');b.addEventListener('click',fn);ov.appendChild(b)}
   btn('Open / Share',true,function(){var f=null;try{f=new File([blob],name,{type:'application/pdf'})}catch(e){}
     if(f&&navigator.canShare&&navigator.canShare({files:[f]})){navigator.share({files:[f],title:name}).catch(function(){})}else{window.open(url,'_blank')}});
-  btn('Print (iPhone unstable) [less size]',false,function(){fitAll();window.print()});
+  btn('Print instead',false,function(){fitAll();window.print()},'Open the browser print dialog if the saved PDF will not open');
   btn('Close',false,function(){ov.remove();setTimeout(function(){URL.revokeObjectURL(url)},120000)});
 }
 function needsPdfFile(){var u=navigator.userAgent||'',p=navigator.platform||'';return /iPhone|iPad|iPod|Android/.test(u)||/iPhone|iPad|iPod/.test(p)||(p==='MacIntel'&&navigator.maxTouchPoints>1)||(window.matchMedia&&matchMedia('(pointer:coarse)').matches)}
 $('#bPdf').addEventListener('click',function(){savePdfFile()});
 $('#bReset').addEventListener('click',reset);
-function init(){progress();fitAll()}
+function init(){wrapTitles();progress();fitAll()}
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(init);
 window.addEventListener('load',init);init();
 })();
@@ -532,8 +583,8 @@ window.addEventListener('load',init);init();
   function $all(s,r){ return Array.prototype.slice.call((r||document).querySelectorAll(s)) }
   function collect(){
     var d={v:2,t:[],a:[],c:{},ph:{}};
-    $all('main input[type=text]').forEach(function(i){d.t.push(i.value)});
-    $all('main textarea').forEach(function(t){d.a.push(t.value)});
+    $all('main input[type=text],main textarea.tw').forEach(function(i){d.t.push(i.value)});
+    $all('main textarea:not(.tw)').forEach(function(t){d.a.push(t.value)});
     var cb=document.getElementById('cB'), ci=document.getElementById('cI');
     if(cb)d.c.b=cb.value; if(ci)d.c.i=ci.value;
     ibs().forEach(function(ib,idx){
@@ -742,9 +793,9 @@ window.addEventListener('load',init);init();
     try{ raw=localStorage.getItem(KEY) }catch(e){ raw=null }
     if(raw){ try{ d=JSON.parse(raw) }catch(e){ d=null } }
     if(!d) d={v:2,t:[],a:[],c:{},ph:{}};
-    var ins=document.querySelectorAll('main input[type=text]');
+    var ins=document.querySelectorAll('main input[type=text],main textarea.tw');
     (d.t||[]).forEach(function(v,i){ if(ins[i]&&v!==''){ ins[i].value=v; ins[i].dispatchEvent(new Event('input',{bubbles:true})) } });
-    var tas=document.querySelectorAll('main textarea');
+    var tas=document.querySelectorAll('main textarea:not(.tw)');
     (d.a||[]).forEach(function(v,i){ if(tas[i]&&v!==''){ tas[i].value=v; tas[i].dispatchEvent(new Event('input',{bubbles:true})) } });
     if(d.c&&d.c.b){ var cb=document.getElementById('cB'); if(cb){ cb.value=d.c.b; cb.dispatchEvent(new Event('input',{bubbles:true})) } }
     try{root.style.removeProperty('--ink')}catch(e){} /* a colour saved by an older version is ignored: the text stays black */
@@ -951,7 +1002,7 @@ function fieldRow(f,fallback,mark,hint){
   if(hint)lab.appendChild(mk('span','fmhint',hint));
   if(mark)lab.appendChild(mk('span','fmmk',mark));
   var ctl;
-  if(f.tagName==='TEXTAREA'){
+  if(f.tagName==='TEXTAREA'&&!f.hasAttribute('data-wrap')){
     ctl=document.createElement('textarea');
     ctl.rows=3;
     ctl.setAttribute('dir','auto');
