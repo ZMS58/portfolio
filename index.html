@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Zagazig Medical Student Portfolios 2026–2027</title>
+<title>Zagazig Medical Student Portfolios 2026–2027</title><link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2213%22%20fill%3D%22%2314306b%22%2F%3E%3Cpath%20d%3D%22M27%2011h10v16h16v10H37v16H27V37H11V27h16z%22%20fill%3D%22%23fff%22%2F%3E%3Ccircle%20cx%3D%2248%22%20cy%3D%2216%22%20r%3D%226%22%20fill%3D%22%236e9fd6%22%2F%3E%3C%2Fsvg%3E">
 <style>
 :root{--navy:#14306b;--blue:#4a7fba;--sky:#eef4fb;--red:#c8102e;--ink:#1b2430;--line:#b9c6d8;--bg:#f6f9fd;--card:#fff;--mut:#5b6b82}
 @media (prefers-color-scheme:dark){:root{--navy:#9db8e8;--blue:#6e9fd6;--sky:#1a2740;--ink:#e8eef8;--line:#2f4266;--bg:#0f1830;--card:#16223d;--mut:#9fb0cc}}
@@ -27,6 +27,13 @@ a.card:hover{transform:translateY(-3px);box-shadow:0 8px 22px rgba(20,48,107,.16
 .card.soon{opacity:.6;border-top-color:var(--line)}
 .card.soon .go{background:var(--line);color:var(--ink)}
 footer{text-align:center;color:var(--mut);font-size:18px;padding:0 16px 30px}
+/* ===== added: per-module progress on the cards ===== */
+.prog{margin:0 0 14px}
+.progtop{display:flex;align-items:baseline;justify-content:space-between;gap:8px;font-size:12px;font-weight:600;color:var(--mut);letter-spacing:.03em;text-transform:uppercase}
+.progtop b{font:700 15px/1 Inter,system-ui,sans-serif;color:var(--navy);letter-spacing:0}
+.pbar{height:8px;margin:6px 0 5px;background:var(--sky);border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.pbar i{display:block;height:100%;width:0;background:var(--blue);border-radius:6px 0 0 6px;transition:width .25s}
+.pnote{font-size:12px;color:var(--mut)}
 </style>
 </head>
 <body>
@@ -59,19 +66,73 @@ const MODULES = [
   { name:"endocrine", phase:"Phase I", sem:"Semester 3", desc:"Student portfolio for the Endocrine & Reproductive module.", folder:"endocrine", ready:false },
   { name:"endocrine_IMP", phase:"Phase I", sem:"Semester 3", desc:"Student portfolio for the Endocrine & Reproductive module.", folder:"endocrine_IMP", ready:false },
   { name:"S&F", phase:"Phase I", sem:"Semester 1", desc:"Student portfolio for the Structure & Function module.", folder:"S&F", ready:false },
-  { name:"S&F_IMP", phase:"Phase I", sem:"Semester 1", desc:"Student portfolio for the Structure & Function module.", folder:"S&F_IMP", ready:false }
+  { name:"S&F_IMP", phase:"Phase I", sem:"Semester 1", desc:"Student portfolio for the Structure & Function module.", folder:"S&F_IMP", ready:false },
+  { name:"msk", phase:"Phase I", sem:"Semester 1", desc:"Student portfolio for the Musculoskeletal & Integumentary System module.", folder:"msk", ready:true }
 ];
 const grid=document.getElementById('grid');
+const SUM='zms_portfolio_summary:';
+/* a module page writes zms_portfolio_summary:<its pathname>; read the same key here */
+function summaryKeys(folder){
+  const out=[];
+  try{
+    const base=new URL(folder+'/',location.href).pathname;
+    out.push(base, base+'index.html');
+  }catch(e){ out.push('/'+folder+'/', '/'+folder+'/index.html') }
+  return out;
+}
+function readSummary(folder){
+  const keys=summaryKeys(folder);
+  for(let i=0;i<keys.length;i++){
+    let raw=null;
+    try{ raw=localStorage.getItem(SUM+keys[i]) }catch(e){ return null }
+    if(!raw) continue;
+    try{
+      const s=JSON.parse(raw), total=+s.total||0, done=+s.done||0;
+      if(total>0) return {done:Math.min(done,total),total:total,pct:Math.max(0,Math.min(100,Math.round(done*100/total)))};
+    }catch(e){ }
+  }
+  return null;
+}
+const painted=[];
 MODULES.forEach(m=>{
   const el=document.createElement(m.ready?'a':'div');
   el.className='card'+(m.ready?'':' soon');
   if(m.ready) el.href=m.folder+'/';
-  const tag=document.createElement('span');tag.className='tag';tag.textContent=m.phase+' · '+m.sem;
+  const tag=document.createElement('span');tag.className='tag';tag.textContent=m.phase+' \u00b7 '+m.sem;
   const h=document.createElement('h3');h.textContent=m.name;
   const p=document.createElement('p');p.textContent=m.desc;
-  const b=document.createElement('span');b.className='go';b.textContent=m.ready?'Open portfolio →':'Not now';
-  el.append(tag,h,p,b);grid.appendChild(el);
+  const prog=document.createElement('div');prog.className='prog';prog.hidden=true;
+  const b=document.createElement('span');b.className='go';b.textContent=m.ready?'Open portfolio \u2192':'Not now';
+  el.append(tag,h,p,prog,b);grid.appendChild(el);
+  painted.push({m:m,prog:prog});
 });
+function paint(){
+  painted.forEach(function(it){
+    const s=it.m.ready?readSummary(it.m.folder):null;
+    if(!s){ it.prog.hidden=true; it.prog.textContent=''; return }
+    it.prog.textContent=''; it.prog.hidden=false;
+    const top=document.createElement('div');top.className='progtop';
+    const lab=document.createElement('span');lab.textContent='Filled';
+    const val=document.createElement('b');val.textContent=s.pct+'%';
+    top.append(lab,val);
+    const bar=document.createElement('div');bar.className='pbar';
+    bar.setAttribute('role','progressbar');
+    bar.setAttribute('aria-valuenow',String(s.pct));
+    bar.setAttribute('aria-valuemin','0');
+    bar.setAttribute('aria-valuemax','100');
+    bar.setAttribute('aria-label','Progress on this module portfolio');
+    const fill=document.createElement('i');fill.style.width=s.pct+'%';
+    bar.appendChild(fill);
+    const note=document.createElement('div');note.className='pnote';
+    note.textContent=s.done+' of '+s.total+' cards filled';
+    it.prog.append(top,bar,note);
+  });
+}
+paint();
+window.addEventListener('pageshow',paint);
+window.addEventListener('focus',paint);
+document.addEventListener('visibilitychange',function(){ if(document.visibilityState==='visible') paint() });
+window.addEventListener('storage',function(e){ if(!e.key||e.key.indexOf(SUM)===0) paint() });
 </script>
 </body>
 </html>
