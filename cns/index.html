@@ -193,7 +193,57 @@ html.pdf #fmSheet{display:none!important}
 #bar a#bHome:focus-visible{outline:2px solid #7fd1ff;outline-offset:2px}
 @media print{#bar a#bHome{display:none!important}}
 html.pdf #bar a#bHome{display:none!important}
-</style></head><body><div id="bar"><div class="pg"><a id="bHome" href="../" title="Back to the homepage · الرئيسية">← Home</a><span id="pt">0 / 0 cards filled (0%)</span><div class="trk"><i id="pf"></i></div></div><button id="bPdf" type="button">Save PDF</button><button id="bReset" type="button">Reset</button><label>Input text <input type="color" id="cI" value="#000000"></label></div>
+</style><style id="bar3">
+/* ===== toolbar v3: one clean row, phone-first ===== */
+#bar{display:flex;flex-wrap:nowrap;align-items:center;gap:14px;height:54px;padding:0 16px;background:linear-gradient(180deg,#20337b,#182760);box-shadow:inset 0 -1px 0 rgba(255,255,255,.07),0 2px 10px rgba(8,16,40,.22)}
+#bar *{box-sizing:border-box}
+#bar a#bHome{order:10;flex:none;display:inline-flex;align-items:center;gap:7px;height:34px;padding:0 13px 0 10px;border-radius:9px;background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.22);color:#fff;font:600 12.5px/1 "Segoe UI",Arial,sans-serif;text-decoration:none;white-space:nowrap;transition:background .15s,border-color .15s}
+#bar a#bHome:hover{background:rgba(255,255,255,.20);border-color:rgba(255,255,255,.4)}
+#bar a#bHome:focus-visible{outline:2px solid #7fd1ff;outline-offset:2px}
+#bar a#bHome svg{width:15px;height:15px;flex:none;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+#bar .pg{order:20;flex:1 1 auto;min-width:0;display:flex;align-items:center;gap:10px}
+#bar #pt{font:600 12.5px/1 "Segoe UI",Arial,sans-serif;color:#c9d8f7;white-space:nowrap;flex:none}
+#bar #ptc{display:none}
+#bar .trk{flex:1 1 auto;height:6px;min-width:60px;max-width:none;background:rgba(255,255,255,.18);border-radius:99px;overflow:hidden}
+#bar .trk i{display:block;height:100%;width:0;background:linear-gradient(90deg,#7fd1ff,#4d9fff);border-radius:99px;transition:width .25s}
+#bar button{order:40;height:34px;padding:0 13px;border-radius:9px;background:transparent;border:1px solid rgba(255,255,255,.30);color:#eaf1ff;font:600 12.5px/1 "Segoe UI",Arial,sans-serif;cursor:pointer;transition:background .15s,border-color .15s}
+#bar button:hover{background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.5)}
+#bar button:focus-visible{outline:2px solid #7fd1ff;outline-offset:2px}
+#bar #bFill{order:30;height:36px;padding:0 17px;background:#fff;color:#14306b;border:1px solid #fff;font-weight:800;letter-spacing:.2px;box-shadow:0 2px 8px rgba(4,12,36,.35)}
+#bar #bFill:hover{background:#eaf3ff;border-color:#eaf3ff}
+#bar #bFill.on{background:#7fd1ff;border-color:#7fd1ff;color:#0b1b3a}
+#bar #bReset{order:50}
+#bar label{order:60;display:flex;align-items:center;gap:7px;font:600 12px/1 "Segoe UI",Arial,sans-serif;color:#c9d8f7;white-space:nowrap;cursor:pointer}
+#bar input[type=color]{width:30px;height:26px;padding:0;border-radius:7px;border:1px solid rgba(255,255,255,.55);background:none;cursor:pointer}
+#bar #barStat{order:70;font:600 11.5px/1 -apple-system,Arial,sans-serif;color:#9fb6e6;white-space:nowrap}
+#bar #bMenu{order:80;display:none;width:36px;height:34px;padding:0;align-items:center;justify-content:center}
+#bar #bMenu svg{width:18px;height:18px;fill:currentColor}
+#bar #barMenu{display:contents}
+#barMenu .mm-head{display:none}
+#barMenu .mm-body{display:contents}
+/* ----- phone / narrow: one tight row, secondary items in the menu ----- */
+#bar.phone,#bar.compact{height:48px;padding:0 8px;gap:6px}
+#bar.phone a#bHome,#bar.compact a#bHome{width:36px;height:36px;padding:0;justify-content:center;border-radius:10px}
+#bar.phone a#bHome .hl,#bar.compact a#bHome .hl{display:none}
+#bar.phone .pg,#bar.compact .pg{flex-direction:column;align-items:flex-start;gap:4px;padding:0 1px}
+#bar.phone #pt,#bar.compact #pt{display:none}
+#bar.phone #ptc,#bar.compact #ptc{display:block;font:700 11px/1 "Segoe UI",Arial,sans-serif;color:#c9d8f7;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+#bar.phone .trk,#bar.compact .trk{width:100%;max-width:none;min-width:0;height:4px}
+#bar.phone button,#bar.compact button{height:34px;padding:0 10px;font-size:12px}
+#bar.phone #bFill,#bar.compact #bFill{height:36px;padding:0 12px;font-size:12.5px}
+#bar.phone #bMenu,#bar.compact #bMenu{display:inline-flex;width:34px;padding:0}
+#bar.phone #barMenu,#bar.compact #barMenu{display:none}
+#bar.phone.mopen #barMenu,#bar.compact.mopen #barMenu{display:block;position:absolute;top:calc(100% + 8px);right:8px;min-width:214px;padding:8px;background:#fff;border-radius:14px;box-shadow:0 14px 34px rgba(8,16,40,.30),0 1px 0 rgba(0,0,0,.04)}
+#bar.phone #barMenu .mm-head,#bar.compact #barMenu .mm-head{display:block;padding:5px 10px 8px;font:700 10.5px/1 "Segoe UI",Arial,sans-serif;letter-spacing:.09em;text-transform:uppercase;color:#8a9ab5}
+#bar.phone #barMenu .mm-body,#bar.compact #barMenu .mm-body{display:flex;flex-direction:column;gap:1px}
+#bar.phone #barMenu button,#bar.compact #barMenu button{order:0;width:100%;height:40px;padding:0 10px;justify-content:flex-start;text-align:left;background:transparent;border:0;border-radius:9px;color:#1b2a6b;font-size:13px;font-weight:600}
+#bar.phone #barMenu button:hover,#bar.compact #barMenu button:hover{background:#eef3fb}
+#bar.phone #barMenu label,#bar.compact #barMenu label{order:0;justify-content:space-between;width:100%;height:40px;padding:0 10px;border-radius:9px;color:#1b2a6b;font-size:13px;font-weight:600}
+#bar.phone #barMenu label:hover,#bar.compact #barMenu label:hover{background:#eef3fb}
+#bar.phone #barStat,#bar.compact #barStat{order:0;padding:7px 10px 3px;color:#8a9ab5;font-size:11.5px;text-align:left;white-space:normal}
+@media print{#barMenu{display:none!important}}
+html.pdf #barMenu{display:none!important}
+</style></head><body><div id="bar"><a id="bHome" href="../" title="Back to the homepage · الرئيسية"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.6 12 3.2l9 7.4M5.6 9.6V21h12.8V9.6"/></svg><span class="hl">Home</span></a><div class="pg"><span id="pt">0 / 0 cards filled (0%)</span><span id="ptc">0/0 · 0%</span><div class="trk"><i id="pf"></i></div></div><button id="bPdf" type="button" title="Save the portfolio as a PDF">Save PDF</button><button id="bReset" type="button" title="Reset every entry">Reset</button><label for="cI" title="Colour of the typed text">Input text <input type="color" id="cI" value="#000000"></label><button id="bMenu" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="barMenu" aria-label="More options" title="More options"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg></button><div id="barMenu" role="menu"><div class="mm-head">More</div><div class="mm-body"></div></div></div>
 <main><section class="page cover"><div class="lh"><div class="lg"></div></div><div class="ct"><div class="ttl"><h1>Undergraduate Zagazig medical student portfolio 2026-2027</h1><p>(2023 bylaw)</p></div><div class="ill"></div><div class="det"><div class="r"><b>Student name:</b><input type="text" dir="auto" value="" data-def=""></div><div class="r"><b>Group:</b><input type="text" dir="auto" value="" data-def=""></div><div class="r"><b>Phase:</b><input class="s" type="text" dir="auto" value="I" data-def="I"><b>Semester:</b><input class="s" type="text" dir="auto" value="S3" data-def="S3"></div><div class="r"><b>Module:</b><input type="text" dir="auto" value="Nervous &amp; Behaviour System" data-def="Nervous &amp; Behaviour System"></div><div class="r"><b>Mentor name:</b><input type="text" dir="auto" value="" data-def=""></div></div></div></section>
 <section class="page big"><div class="lh"><div class="lg"></div></div><div class="pc"><h2 class="hd">The Objectives of the student portfolio:</h2><ol class="obj"><li>Provide documented evidence of students’ participation and engagement in practical and educational activities conducted under faculty supervision.</li><li>Support directed self-learning through structured academic tasks and learning activities assigned by faculty and documented within the portfolio.</li><li>Promote self-directed learning by encouraging students to undertake independent learning activities and provide evidence of their learning and achievements.</li><li>Develop reflective learning skills through structured self-reflection on students’ performance, learning experiences, strengths, and areas for improvement, supporting professional growth and lifelong learning.</li><li>Document formative feedback and selected graded components to support monitoring of students’ progress and achievement of the intended learning outcomes.</li></ol><div class="sec"><h2 class="hd"><u>Evidence of Learning Activities</u> <span class="mk" style="font-size:17pt">(2.25 marks)</span></h2></div><p class="tx" style="font-size:13.5pt;line-height:1.4"><b>1-Students are required to upload one quiz or assignment completed during the lectures of each speciality, as evidence of their participation and learning.</b></p></div></section>
 <section class="page "><div class="lh"><div class="lg"></div></div><div class="pc"><div class="stack "><div class="card" data-cid="lec1"><div class="kick">Anatomy lecture</div><div class="ch"><span>Anatomy</span><span class="mk">(0.25 mark)</span></div><div class="cb"><div class="fl"><label class="f "><b>1. Title of the Lecture</b><input type="text" dir="auto" value=""></label><label class="f "><b>2. Date of attendance</b><input type="text" dir="auto" value=""></label><label class="f g"><b>3. Brief description of the session content</b><textarea dir="auto"></textarea></label><label class="f g"><b>4. What did you learn from this session?</b><textarea dir="auto"></textarea></label></div><div class="ib " style="--ar:.42"><span class="lb">quiz</span><div class="area"></div><div class="tools"><button type="button" class="add">＋ Add image</button><button type="button" class="eq">Equalize</button></div><input type="file" accept="image/*" multiple hidden></div></div></div><div class="card" data-cid="lec2"><div class="ch"><span>Physiology</span><span class="mk">(0.25 mark)</span></div><div class="cb"><div class="fl"><label class="f "><b>1. Title of the Lecture</b><input type="text" dir="auto" value=""></label><label class="f "><b>2. Date of attendance</b><input type="text" dir="auto" value=""></label><label class="f g"><b>3. Brief description of the session content</b><textarea dir="auto"></textarea></label><label class="f g"><b>4. What did you learn from this session?</b><textarea dir="auto"></textarea></label></div><div class="ib " style="--ar:.42"><span class="lb">quiz</span><div class="area"></div><div class="tools"><button type="button" class="add">＋ Add image</button><button type="button" class="eq">Equalize</button></div><input type="file" accept="image/*" multiple hidden></div></div></div></div></div></section>
@@ -234,7 +284,7 @@ function progress(){
     if($('.ph',el)||(el.hasAttribute('data-textonly')&&$$('textarea,input',el).some(function(i){return i.value.trim()})))done[id]=1;
   });
   var n=Object.keys(ids).length,k=Object.keys(done).length,p=n?Math.round(k*100/n):0;
-  $('#pt').textContent=k+' / '+n+' cards filled ('+p+'%)';$('#pf').style.width=p+'%';
+  $('#pt').textContent=k+' / '+n+' cards filled ('+p+'%)';$('#pf').style.width=p+'%';var _pc=document.getElementById('ptc');if(_pc)_pc.textContent=k+'/'+n+' \u00b7 '+p+'%';
   $$('.ib').forEach(function(b){var c=$$('.ph',b).length;b.classList.toggle('has',c>0);b.classList.toggle('multi',c>1)});
 }
 /* ---------- photos ---------- */
@@ -352,7 +402,7 @@ var _bs=$('#bSave'); if(_bs) _bs.addEventListener('click',saveHTML);
 
 /* ---------- phone: show the same A4 layout as the PC ---------- */
 var barEl=document.getElementById('bar'),uiZoom=1;
-function setUiZoom(){var sc=window.visualViewport?window.visualViewport.scale:1;if(sc>0&&sc<0.99){uiZoom=1/sc;barEl.style.zoom=uiZoom}}
+function setUiZoom(){var sc=window.visualViewport?window.visualViewport.scale:1;if(sc>0&&sc<0.99){uiZoom=1/sc;barEl.style.zoom=uiZoom;barEl.classList.add('phone')}else{barEl.classList.remove('phone')}if(window.markBar)markBar()}
 window.addEventListener('load',function(){setTimeout(setUiZoom,300)});
 window.addEventListener('orientationchange',function(){barEl.style.zoom='';setTimeout(setUiZoom,600)});
 /* ---------- PDF without browser print (iPhone / Android) ---------- */
@@ -465,7 +515,7 @@ window.addEventListener('load',init);init();
   var PH_HTML='<img alt="" draggable="false"><button class="x" type="button" title="Delete image">\u2715</button><i class="rz"></i>';
   var bar=document.getElementById('bar');
   var st=document.createElement('span');
-  st.style.cssText='margin-inline-start:10px;font:600 12px -apple-system,Arial,sans-serif;color:#cfe0ff;align-self:center;white-space:nowrap';
+  st.id='barStat';
   if(bar) bar.appendChild(st);
   function say(t){ if(st) st.textContent=t }
   function ibs(){ return Array.prototype.slice.call(document.querySelectorAll('.ib')) }
@@ -1244,5 +1294,27 @@ build();
 if(location.hash==='#form')setTimeout(openForm,220);
 })();
 
+</script>
+
+<script id="barmenu">
+(function(){
+  var bar=document.getElementById('bar'); if(!bar) return;
+  var body=bar.querySelector('#barMenu .mm-body');
+  var rs=document.getElementById('bReset'), lb=bar.querySelector('label'), st=document.getElementById('barStat');
+  if(body){ [rs,lb,st].forEach(function(n){ if(n) body.appendChild(n) }) }
+  window.markBar=function(){ try{ bar.classList.toggle('compact', window.innerWidth<=720) }catch(e){} };
+  markBar(); window.addEventListener('resize',markBar);
+  var btn=document.getElementById('bMenu');
+  function setOpen(o){ bar.classList.toggle('mopen',!!o); if(btn) btn.setAttribute('aria-expanded',o?'true':'false') }
+  if(btn) btn.addEventListener('click',function(e){ e.stopPropagation(); setOpen(!bar.classList.contains('mopen')) });
+  document.addEventListener('click',function(e){
+    if(!bar.classList.contains('mopen')) return;
+    if(e.target.closest && e.target.closest('#barMenu')) return;
+    if(btn && btn.contains(e.target)) return;
+    setOpen(false);
+  },true);
+  document.addEventListener('keydown',function(e){ if(e.key==='Escape') setOpen(false) });
+  if(rs) rs.addEventListener('click',function(){ setOpen(false) });
+})();
 </script>
 </body></html>
