@@ -538,6 +538,7 @@ async function savePdfFile(){
   btn('Open / Share',true,function(){var f=null;try{f=new File([blob],name,{type:'application/pdf'})}catch(e){}
     if(f&&navigator.canShare&&navigator.canShare({files:[f]})){navigator.share({files:[f],title:name}).catch(function(){})}else{window.open(url,'_blank')}});
   btn('Print instead',false,function(){fitAll();window.print()},'Open the browser print dialog if the saved PDF will not open');
+  var pn=document.createElement('div');pn.textContent='May be unstable on iPhone';pn.style.cssText='max-width:320px;margin:-2px auto 8px;font:13px/1.4 -apple-system,Arial,sans-serif;color:#5b6b82;text-align:center';ov.appendChild(pn);
   btn('Close',false,function(){ov.remove();setTimeout(function(){URL.revokeObjectURL(url)},120000)});
 }
 function needsPdfFile(){var u=navigator.userAgent||'',p=navigator.platform||'';return /iPhone|iPad|iPod|Android/.test(u)||/iPhone|iPad|iPod/.test(p)||(p==='MacIntel'&&navigator.maxTouchPoints>1)||(window.matchMedia&&matchMedia('(pointer:coarse)').matches)}
