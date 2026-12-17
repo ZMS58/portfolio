@@ -1713,8 +1713,9 @@ if(location.hash==='#form')setTimeout(openForm,220);
 #fmSecBtn .ar{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:0 0 auto;max-width:100%}
 #fmSecBtn .en{font-size:14.5px;font-weight:700;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:0 1 auto;min-width:0}
 #fmSecBtn .chev{font-size:12px;color:#cfe0f8;flex:none;margin-inline-start:auto;padding-inline-start:2px}
-#fmHead .fmsub{display:flex;align-items:center;gap:8px;margin-top:3px;min-width:0;overflow:visible;white-space:normal}
-#fmCount{font-size:11.5px;color:#bcd3f5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+#fmHead{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+#fmHead .fmsub{flex:1 0 100%;order:9;display:flex;align-items:center;gap:8px;margin-top:1px;min-width:0;overflow:visible;white-space:normal}
+#fmCount{flex:0 0 auto;font-size:11.5px;color:#bcd3f5;white-space:nowrap;overflow:visible}
 #fmSavePill{flex:none;display:inline-flex;align-items:center;border-radius:999px;padding:6px 9px;
   font:700 11px/1 inherit;background:rgba(143,240,182,.14);border:1px solid rgba(143,240,182,.5);color:#8ff0b6}
 #fmSavePill[hidden]{display:none!important}
@@ -1790,6 +1791,12 @@ if(location.hash==='#form')setTimeout(openForm,220);
   font:700 13px/1.2 "Segoe UI",Arial,sans-serif;padding:11px 16px;border-radius:99px;box-shadow:0 6px 20px rgba(10,20,60,.3);direction:rtl}
 #fmToast[hidden]{display:none!important}
 
+#fmHead .fmhbtns{display:flex;gap:6px;flex:none}
+#fmHead .fmhb{height:40px;padding:0 10px;border-radius:10px;background:rgba(255,255,255,.15);
+  border:1px solid rgba(255,255,255,.55);color:#fff;font:700 12.5px/1 "Segoe UI",Arial,sans-serif;
+  cursor:pointer;-webkit-tap-highlight-color:transparent}
+#fmHead .fmhb:active{background:rgba(255,255,255,.3)}
+
 </style>
 <script id="fillmode-v2">
 (function(){
@@ -1842,12 +1849,14 @@ var oldSave=document.getElementById('fmSave');
 if(oldSave) oldSave.style.display='none';
 var cnt=document.createElement('span'); cnt.id='fmCount';
 if(sub) sub.appendChild(cnt);
+/* the count and the save pill get their own full-width line under the buttons */
+if(sub&&sub.parentNode!==HEAD) HEAD.appendChild(sub);
 if(JUMP) JUMP.hidden=true;
 var home=document.getElementById('fmHome');
 if(home&&home.parentNode) home.parentNode.removeChild(home);
 
 var pill=document.createElement('span'); pill.id='fmSavePill'; pill.hidden=true;
-HEAD.appendChild(pill);
+(sub||HEAD).appendChild(pill);
 var barStat=document.getElementById('barStat');
 function paintPill(){
   var t=barStat?clean(barStat.textContent):'';
@@ -2377,6 +2386,26 @@ var bSave=mkBarBtn('bSave','Save',openSave);
 var bBackup=mkBarBtn('bBackup','Backup',openBackup);
 bPdf.parentNode.insertBefore(bSave,bPdf);
 bPdf.parentNode.insertBefore(bBackup,bPdf);
+
+/* the form's own top bar carries the same two buttons, next to the section name */
+function headButtons(){
+  var head=document.getElementById('fmHead');
+  if(!head||document.getElementById('fmSaveTop')) return;
+  var ttl=head.querySelector('.fmttl');
+  if(!ttl) return;
+  var wrap=document.createElement('span'); wrap.className='fmhbtns';
+  var s=document.createElement('button');
+  s.type='button'; s.id='fmSaveTop'; s.className='fmhb'; s.textContent='Save';
+  s.addEventListener('click',openSave);
+  var b=document.createElement('button');
+  b.type='button'; b.id='fmBackupTop'; b.className='fmhb'; b.textContent='Backup';
+  b.addEventListener('click',openBackup);
+  wrap.appendChild(s); wrap.appendChild(b);
+  ttl.parentNode.insertBefore(wrap,ttl.nextSibling);
+}
+headButtons();
+var headT=setInterval(function(){ headButtons(); if(document.getElementById('fmSaveTop')) clearInterval(headT) },300);
+setTimeout(function(){ clearInterval(headT) },6000);
 
 /* the end-of-form card gets the same two buttons */
 function fixEndCard(){
