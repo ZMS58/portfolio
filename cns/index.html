@@ -532,6 +532,37 @@ async function paintPhotos(page,cv){
     ctx.restore();
   }
 }
+/* ---------- what the saved PDF is called ----------
+   "Youssef Waleed - Group A.pdf": the student name and group typed on the cover page.
+   Characters a file name cannot take are dropped; a blank student name keeps the module name. */
+function pdfPart(v){
+  return String(v==null?'':v)
+    .replace(/\s+/g,' ')
+    .trim()
+    .replace(/[\u0000-\u001f\u007f]/g,' ')
+    .replace(/[\\\/:*?"<>|]/g,' ')
+    .replace(/[\u200b-\u200f\u202a-\u202e\u2066-\u2069\ufeff]/g,'')
+    .replace(/\s+/g,' ')
+    .replace(/^[\s.]+|[\s.]+$/g,'')
+    .slice(0,60)
+    .replace(/[\s.]+$/,'');
+}
+function coverValue(label){
+  var rows=$$('main .page.cover .det .r');
+  for(var i=0;i<rows.length;i++){
+    var b=rows[i].querySelector('b'),f=rows[i].querySelector('input');
+    if(b&&f&&b.textContent.replace(/\s+/g,' ').trim().toLowerCase()===label)return f.value;
+  }
+  return '';
+}
+function pdfFileName(fallback){
+  var who=pdfPart(coverValue('student name:'));
+  var grp=pdfPart(coverValue('group:'));
+  if(!who)return fallback;
+  if(!grp)return who+'.pdf';
+  if(/^[A-Za-z0-9]{1,6}$/.test(grp)&&!/^group/i.test(grp))grp='Group '+grp;
+  return who+' - '+grp+'.pdf';
+}
 async function savePdfFile(){
   if(pdfBusy)return;pdfBusy=true;
   var ov=document.createElement('div');ov.id='pdfov';
@@ -568,7 +599,7 @@ async function savePdfFile(){
     root.classList.remove('pdf');fitAll();window.scrollTo(0,sy);pdfBusy=false;
   }
   if(!blob){ov.remove();return}
-  var url=URL.createObjectURL(blob),name='Student_Portfolio_CNS.pdf';
+  var url=URL.createObjectURL(blob),name=pdfFileName('Student_Portfolio_CNS.pdf');
   ov.textContent='';
   var h=document.createElement('div');h.textContent='Your PDF is ready ('+(Math.round(blob.size/104857.6)/10)+' MB)';h.style.marginBottom='14px';ov.appendChild(h);
   function btn(t,primary,fn,tip){var b=document.createElement('button');b.type='button';b.textContent=t;if(tip)b.title=tip;b.style.cssText='display:block;width:100%;max-width:320px;margin:8px auto;padding:14px 16px;font:600 17px -apple-system,Arial,sans-serif;border-radius:10px;border:1px solid #1b2a6b;'+(primary?'background:#1b2a6b;color:#fff':'background:#fff;color:#1b2a6b');b.addEventListener('click',fn);ov.appendChild(b)}
