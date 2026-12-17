@@ -2229,7 +2229,7 @@ function openSave(){
   mlist.textContent=''; mfoot.textContent=''; mfoot.hidden=true;
   mtb.textContent='Save'; mts.textContent='\u0627\u062d\u0641\u0638 \u0646\u0633\u062e\u0629 \u0645\u0646 \u0627\u0644\u0628\u0648\u0631\u062a\u0641\u0648\u0644\u064a\u0648';
   mlist.appendChild(row('pdf','PDF','\u062c\u0627\u0647\u0632 \u0644\u0644\u0637\u0628\u0639 \u0623\u0648 \u0627\u0644\u0631\u0641\u0639',function(){ runExport(bPdf) }));
-  mlist.appendChild(row('word','Word','\u0646\u0641\u0633 \u0634\u0643\u0644 \u0627\u0644\u0640PDF\u060c \u063a\u064a\u0631 \u0642\u0627\u0628\u0644 \u0644\u0644\u062a\u0639\u062f\u064a\u0644',function(){ runExport(bDocx) }));
+  mlist.appendChild(row('word','Word','\u0635\u064a\u063a\u0629 doc',function(){ runExport(bDocx) }));
   openMenu();
 }
 function openBackup(){
@@ -2392,6 +2392,8 @@ function mkBarBtn(id,label,fn){
 }
 bPdf.style.display='none';
 bDocx.style.display='none';
+/* the tooltip said fixed layout / matches the PDF; the export is unchanged, only the words are */
+try{ bDocx.title='Save as doc' }catch(e){ }
 var bSave=mkBarBtn('bSave','Save',openSave);
 var bBackup=mkBarBtn('bBackup','Backup',openBackup);
 bPdf.parentNode.insertBefore(bSave,bPdf);
@@ -2440,6 +2442,26 @@ if(sheetEl&&window.MutationObserver){
     .observe(sheetEl,{attributes:true,attributeFilter:['hidden']});
 }
 setTimeout(fixEndCard,400);
+
+/* the Word-ready overlay prints a note about images and editing; that wording is not wanted */
+(function(){
+  if(!window.MutationObserver) return;
+  var BAD='Same layout as the PDF';
+  function sweep(root){
+    if(!root||root.nodeType!==1) return;
+    var nodes=root.querySelectorAll?root.querySelectorAll('div,span,p'):[];
+    for(var i=0;i<nodes.length;i++){
+      var t=nodes[i].textContent||'';
+      if(t.indexOf(BAD)===0&&t.length<160){ nodes[i].parentNode.removeChild(nodes[i]); return }
+    }
+  }
+  new MutationObserver(function(muts){
+    for(var i=0;i<muts.length;i++){
+      var add=muts[i].addedNodes;
+      for(var j=0;j<add.length;j++) sweep(add[j]);
+    }
+  }).observe(document.body,{childList:true,subtree:true});
+})();
 
 /* ---------- say so when a restore just landed ---------- */
 try{
