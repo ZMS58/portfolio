@@ -804,10 +804,6 @@ async function saveDocxFile(){
   nm.textContent=name;
   nm.style.cssText='font:600 13px/1.4 -apple-system,Arial,sans-serif;color:#5b6b82;max-width:320px;word-break:break-word;margin-bottom:14px';
   ov.appendChild(nm);
-  var note=document.createElement('div');
-  note.textContent='Same layout as the PDF. Pages are images and the text cannot be edited in Word.';
-  note.style.cssText='max-width:320px;margin:0 auto 8px;font:13px/1.4 -apple-system,Arial,sans-serif;color:#5b6b82';
-  ov.appendChild(note);
   var url=URL.createObjectURL(blob);
   function send(){
     var f=null;
@@ -2442,30 +2438,6 @@ if(sheetEl&&window.MutationObserver){
     .observe(sheetEl,{attributes:true,attributeFilter:['hidden']});
 }
 setTimeout(fixEndCard,400);
-
-/* the Word-ready overlay prints a note about images and editing; that wording is not wanted */
-(function(){
-  if(!window.MutationObserver) return;
-  var BAD='Same layout as the PDF';
-  function kill(el){
-    if(!el||el.nodeType!==1) return false;
-    var t=el.textContent||'';
-    if(t.indexOf(BAD)===0&&t.length<200){ el.parentNode.removeChild(el); return true }
-    return false;
-  }
-  function sweep(root){
-    if(!root||root.nodeType!==1) return;
-    if(kill(root)) return;
-    var nodes=root.querySelectorAll?root.querySelectorAll('div,span,p'):[];
-    for(var i=0;i<nodes.length;i++){ if(kill(nodes[i])) return }
-  }
-  new MutationObserver(function(muts){
-    for(var i=0;i<muts.length;i++){
-      var add=muts[i].addedNodes;
-      for(var j=0;j<add.length;j++) sweep(add[j]);
-    }
-  }).observe(document.body,{childList:true,subtree:true});
-})();
 
 /* ---------- say so when a restore just landed ---------- */
 try{
