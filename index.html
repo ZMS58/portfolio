@@ -2,72 +2,137 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Zagazig Medical Student Portfolios 2026–2027</title><link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2213%22%20fill%3D%22%2314306b%22%2F%3E%3Cpath%20d%3D%22M27%2011h10v16h16v10H37v16H27V37H11V27h16z%22%20fill%3D%22%23fff%22%2F%3E%3Ccircle%20cx%3D%2248%22%20cy%3D%2216%22%20r%3D%226%22%20fill%3D%22%236e9fd6%22%2F%3E%3C%2Fsvg%3E">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Zagazig Medical Student Portfolios 2026–2027</title><link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2213%22%20fill%3D%22%230d5c46%22%2F%3E%3Cpath%20d%3D%22M27%2011h10v16h16v10H37v16H27V37H11V27h16z%22%20fill%3D%22%23fff%22%2F%3E%3Ccircle%20cx%3D%2248%22%20cy%3D%2216%22%20r%3D%226%22%20fill%3D%22%237fd6b4%22%2F%3E%3C%2Fsvg%3E">
 <style>
-:root{--navy:#14306b;--blue:#4a7fba;--sky:#eef4fb;--red:#c8102e;--ink:#1b2430;--line:#b9c6d8;--bg:#f6f9fd;--card:#fff;--mut:#5b6b82}
-@media (prefers-color-scheme:dark){:root{--navy:#9db8e8;--blue:#6e9fd6;--sky:#1a2740;--ink:#e8eef8;--line:#2f4266;--bg:#0f1830;--card:#16223d;--mut:#9fb0cc}}
+:root{
+  --paper:#f4f0e8;
+  --ink:#16211c;
+  --mut:#5f6f68;
+  --rule:#d9d3c6;
+  --accent:#0d5c46;
+  --accent-ink:#ffffff;
+  --tint:#e7ede7;
+  --serif:"Iowan Old Style",Georgia,"Times New Roman",serif;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+}
+@media (prefers-color-scheme:dark){
+  :root{--paper:#0e1513;--ink:#e9efe9;--mut:#94a59d;--rule:#26332e;--accent:#7fd6b4;--accent-ink:#08201a;--tint:#16241f}
+}
 *{box-sizing:border-box}
-body{margin:0;font-family:Inter,system-ui,Segoe UI,Arial,sans-serif;background:var(--bg);color:var(--ink);line-height:1.55}
-header{background:#14306b;color:#fff;text-align:center;padding:42px 18px 34px;border-bottom:5px solid var(--blue)}
-header h1{margin:0 0 8px;font:700 clamp(22px,4.4vw,34px) Cambria,Georgia,serif}
-header p{margin:0;color:#cfdcf2;font-size:15px}
-main{max-width:980px;margin:0 auto;padding:28px 16px 40px}
-.how{background:var(--sky);border-left:4px solid var(--blue);border-radius:10px;padding:14px 18px;margin-bottom:26px;font-size:14.5px}
-.how b{color:var(--navy)}
-.how ol{margin:6px 0 0;padding-inline-start:20px}
-h2{font:700 20px Cambria,Georgia,serif;color:var(--navy);margin:0 0 14px}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:16px}
-.card{display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-top:4px solid var(--blue);border-radius:12px;padding:18px;text-decoration:none;color:inherit;transition:transform .15s,box-shadow .15s}
-a.card:hover{transform:translateY(-3px);box-shadow:0 8px 22px rgba(20,48,107,.16)}
-.tag{font-size:12px;font-weight:600;color:var(--mut);letter-spacing:.03em;text-transform:uppercase}
-.card h3{margin:6px 0 4px;font:700 19px Cambria,Georgia,serif;color:var(--navy)}
-.card p{margin:0 0 16px;font-size:14px;color:var(--mut);flex:1}
-.go{align-self:flex-start;background:var(--blue);color:#fff;font-weight:600;font-size:14px;padding:8px 16px;border-radius:8px}
-.card.soon{opacity:.6;border-top-color:var(--line)}
-.card.soon .go{background:var(--line);color:var(--ink)}
-footer{text-align:center;color:var(--mut);font-size:18px;padding:0 16px 30px}
-/* ===== added: per-module progress on the cards ===== */
-.prog{margin:0 0 14px}
-.progtop{display:flex;align-items:baseline;justify-content:space-between;gap:8px;font-size:12px;font-weight:600;color:var(--mut);letter-spacing:.03em;text-transform:uppercase}
-.progtop b{font:700 15px/1 Inter,system-ui,sans-serif;color:var(--navy);letter-spacing:0}
-.pbar{height:8px;margin:6px 0 5px;background:var(--sky);border:1px solid var(--line);border-radius:6px;overflow:hidden}
-.pbar i{display:block;height:100%;width:0;background:var(--blue);border-radius:6px 0 0 6px;transition:width .25s}
-.pnote{font-size:12px;color:var(--mut)}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0;background:var(--paper);color:var(--ink);font-family:var(--sans);line-height:1.5;
+  padding:0 20px calc(26px + env(safe-area-inset-bottom));
+  -webkit-font-smoothing:antialiased;
+}
+.wrap{max-width:620px;margin:0 auto}
+
+/* ---------- hero ---------- */
+.hero{padding-top:calc(18px + env(safe-area-inset-top))}
+.eyebrow{font:500 10.5px/1.4 var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--mut)}
+.hero h1{margin:12px 0 0;font-family:var(--serif);font-weight:600;font-size:34px;line-height:1.04;letter-spacing:-.022em}
+.hero h1 span{display:block}
+.hero h1 em{font-style:normal;color:var(--accent)}
+.hair{height:1px;background:var(--rule);margin:16px 0 0}
+.hero-meta{display:flex;justify-content:space-between;gap:12px;padding:9px 0 0;font:500 10.5px/1.4 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--mut)}
+
+/* ---------- module index ---------- */
+.mods{margin-top:22px}
+.mods-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;padding-bottom:9px;border-bottom:1px solid var(--ink);font:500 10.5px/1.4 var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--mut)}
+.mods-head b{font-weight:500;color:var(--ink)}
+.list{list-style:none;margin:0;padding:0}
+.row{border-bottom:1px solid var(--rule)}
+.row:last-child{border-bottom:0}
+.rowlink{display:grid;grid-template-columns:30px 1fr;gap:10px;align-items:start;padding:12px 2px;text-decoration:none;color:inherit;border-radius:4px}
+.rowlink:active,.rowlink:focus-visible{background:var(--tint);outline:none}
+.idx{font:500 11px/1.6 var(--mono);letter-spacing:.06em;color:var(--mut);padding-top:7px}
+.name{display:block;font-family:var(--serif);font-size:24px;line-height:1.1;letter-spacing:-.01em}
+.meta{display:block;margin-top:6px;font:500 10.5px/1.4 var(--mono);letter-spacing:.13em;text-transform:uppercase;color:var(--accent)}
+.desc{display:block;margin-top:6px;font-size:13px;line-height:1.45;color:var(--mut);max-width:32ch}
+.foot{display:flex;align-items:center;gap:12px;margin-top:10px}
+.prog{display:flex;align-items:center;gap:9px;flex:1;min-width:0}
+.pbar{display:block;flex:1;position:relative;height:3px;background:var(--rule);border-radius:2px;overflow:hidden}
+.pbar i{position:absolute;top:0;bottom:0;left:0;background:var(--accent);border-radius:2px}
+.pnote{flex:none;font:500 10px/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--mut)}
+.pnote b{color:var(--accent);font-weight:500}
+.pnote.none{letter-spacing:.14em}
+
+/* the entry button */
+.open{
+  display:inline-flex;align-items:center;gap:7px;margin-left:auto;flex:none;
+  background:var(--accent);color:var(--accent-ink);
+  font:600 13px/1 var(--sans);letter-spacing:.01em;
+  padding:12px 15px;border-radius:999px;white-space:nowrap;
+  box-shadow:0 1px 0 rgba(0,0,0,.06);
+  transition:transform .16s,filter .16s;
+}
+.open svg{display:block;width:13px;height:13px;flex:none}
+.rowlink:hover .open{filter:brightness(1.08)}
+.rowlink:active .open{transform:scale(.97)}
+.rowlink:hover .name{color:var(--accent)}
+
+/* ---------- credit ---------- */
+footer{margin-top:22px;padding-top:14px;border-top:1px solid var(--ink);text-align:center}
+.made{display:block;font:500 9.5px/1.4 var(--mono);letter-spacing:.18em;text-transform:uppercase;color:var(--mut);margin-bottom:5px}
+.credit{display:block;font-family:var(--serif);font-size:16px;line-height:1.35;color:var(--ink)}
+.credit .zms{font:500 11px/1 var(--mono);letter-spacing:.04em;color:var(--accent);white-space:nowrap}
+
+@media (max-width:359px){
+  .pbar{display:none}
+  .open{padding:11px 13px;font-size:12.5px}
+}
+
+@media (min-width:720px){
+  body{padding:0 40px 44px}
+  .hero{padding-top:64px}
+  .hero h1{font-size:56px}
+  .mods{margin-top:42px}
+  .rowlink{grid-template-columns:38px 1fr;gap:14px;padding:19px 4px}
+  .name{font-size:30px}
+  .desc{font-size:14px}
+  .open{font-size:14px;padding:13px 18px}
+  footer{margin-top:34px}
+  .credit{font-size:17px}
+}
 </style>
 </head>
 <body>
-<header>
-  <h1>Undergraduate Zagazig Medical Student Portfolios</h1>
-  <p>Faculty of Medicine, Zagazig University · 2026–2027 (2023 bylaw)</p>
-  <p class="by">made by Youssef Waleed & Mohamed Salah</p>
-</header>
-<main>
-  <div class="how">
-    <b>How to use:</b>
-    <ol>
-      <li>Choose your module below and open its portfolio.</li>
-      <li>Fill it in. Your work is saved on this device and browser automatically.</li>
-      <li>When you finish, use <b>Save PDF</b> to keep a copy.</li>
-    </ol>
-  </div>
-  <h2>Modules</h2>
-  <div class="grid" id="grid"></div>
-</main>
-<footer>made by Youssef Waleed & Mohamed Salah</footer>
+<div class="wrap">
+  <header class="hero">
+    <div class="eyebrow">Faculty of Medicine &middot; Zagazig University</div>
+    <h1><span>Undergraduate</span><em>Portfolios</em></h1>
+    <div class="hair"></div>
+    <div class="hero-meta"><span>2026&ndash;2027</span><span>2023 bylaw</span></div>
+  </header>
+
+  <main>
+    <section class="mods">
+      <div class="mods-head"><span>Modules</span><b id="count">04</b></div>
+      <ol class="list" id="grid"></ol>
+    </section>
+  </main>
+
+  <footer>
+    <span class="made">Made by</span>
+    <span class="credit">Youssef Waleed &amp; Mohamed Salah <span class="zms">(zms58)</span></span>
+  </footer>
+</div>
 
 <script>
 /* ===== EDIT THIS LIST ONLY =====
    folder : the folder name in your GitHub repo (contains index.html)
-   ready  : true  = clickable card, false = greyed "Not now"        */
+   ready  : true = clickable row, false = greyed "Not now"        */
 const MODULES = [
   { name:"cns", phase:"Phase I", sem:"Semester 3", desc:"Student portfolio for the CNS module.", folder:"cns", ready:true },
-  { name:"cns_IMP", phase:"Phase I", sem:"Semester 3", desc:"Student portfolio for the CNS module.", folder:"cns_IMP", ready:true},
+  { name:"cns_IMP", phase:"Phase I", sem:"Semester 3", desc:"Student portfolio for the CNS module.", folder:"cns_IMP", ready:true },
   { name:"msk", phase:"Phase I", sem:"Semester 1", desc:"Student portfolio for the Musculoskeletal & Integumentary System module.", folder:"msk", ready:true },
   { name:"msk_IMP", phase:"Phase I", sem:"Semester 1", desc:"Student portfolio for the Musculoskeletal & Integumentary System module.", folder:"msk_IMP", ready:true }
 ];
-const grid=document.getElementById('grid');
 const SUM='zms_portfolio_summary:';
+
 /* a module page writes zms_portfolio_summary:<its pathname>; read the same key here */
 function summaryKeys(folder){
   const out=[];
@@ -90,29 +155,49 @@ function readSummary(folder){
   }
   return null;
 }
+
+const ARROW='<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 8h10M9 4.2 12.8 8 9 11.8" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+
+const grid=document.getElementById('grid');
+document.getElementById('count').textContent=String(MODULES.length).padStart(2,'0');
 const painted=[];
-MODULES.forEach(m=>{
-  const el=document.createElement(m.ready?'a':'div');
-  el.className='card'+(m.ready?'':' soon');
-  if(m.ready) el.href=m.folder+'/';
-  const tag=document.createElement('span');tag.className='tag';tag.textContent=m.phase+' \u00b7 '+m.sem;
-  const h=document.createElement('h3');h.textContent=m.name;
-  const p=document.createElement('p');p.textContent=m.desc;
-  const prog=document.createElement('div');prog.className='prog';prog.hidden=true;
-  const b=document.createElement('span');b.className='go';b.textContent=m.ready?'Open portfolio \u2192':'Not now';
-  el.append(tag,h,p,prog,b);grid.appendChild(el);
-  painted.push({m:m,prog:prog});
+
+MODULES.forEach((m,i)=>{
+  const li=document.createElement('li');li.className='row';
+  const a=document.createElement(m.ready?'a':'div');
+  a.className='rowlink';
+  if(m.ready) a.href=m.folder+'/';
+
+  const idx=document.createElement('span');idx.className='idx';idx.textContent=String(i+1).padStart(2,'0');
+  const body=document.createElement('span');body.className='body';
+  const name=document.createElement('span');name.className='name';name.textContent=m.name;
+  const meta=document.createElement('span');meta.className='meta';meta.textContent=m.phase+' \u00b7 '+m.sem;
+  const desc=document.createElement('span');desc.className='desc';desc.textContent=m.desc;
+  const foot=document.createElement('span');foot.className='foot';
+  const prog=document.createElement('span');prog.className='prog';prog.hidden=true;
+
+  const btn=document.createElement('span');btn.className='open';
+  btn.innerHTML=(m.ready?'Open ':'Not now ')+ARROW;
+
+  foot.append(prog,btn);
+  body.append(name,meta,desc,foot);
+
+  a.append(idx,body);li.appendChild(a);grid.appendChild(li);
+  painted.push({m:m,prog:prog,ready:m.ready});
 });
+
 function paint(){
   painted.forEach(function(it){
-    const s=it.m.ready?readSummary(it.m.folder):null;
-    if(!s){ it.prog.hidden=true; it.prog.textContent=''; return }
-    it.prog.textContent=''; it.prog.hidden=false;
-    const top=document.createElement('div');top.className='progtop';
-    const lab=document.createElement('span');lab.textContent='Filled';
-    const val=document.createElement('b');val.textContent=s.pct+'%';
-    top.append(lab,val);
-    const bar=document.createElement('div');bar.className='pbar';
+    const s=it.ready?readSummary(it.m.folder):null;
+    it.prog.textContent='';
+    if(!s){
+      it.prog.hidden=false;
+      const none=document.createElement('span');none.className='pnote none';none.textContent='Not started';
+      it.prog.appendChild(none);
+      return;
+    }
+    it.prog.hidden=false;
+    const bar=document.createElement('span');bar.className='pbar';
     bar.setAttribute('role','progressbar');
     bar.setAttribute('aria-valuenow',String(s.pct));
     bar.setAttribute('aria-valuemin','0');
@@ -120,9 +205,10 @@ function paint(){
     bar.setAttribute('aria-label','Progress on this module portfolio');
     const fill=document.createElement('i');fill.style.width=s.pct+'%';
     bar.appendChild(fill);
-    const note=document.createElement('div');note.className='pnote';
-    note.textContent=s.done+' of '+s.total+' cards filled';
-    it.prog.append(top,bar,note);
+    const note=document.createElement('span');note.className='pnote';
+    const b=document.createElement('b');b.textContent=s.done+' / '+s.total;
+    note.append(b,document.createTextNode(' filled'));
+    it.prog.append(bar,note);
   });
 }
 paint();
