@@ -2485,6 +2485,44 @@ setTimeout(fixEndCard,400);
   }).observe(document.body,{childList:true,subtree:true});
 })();
 
+/* the "file is ready" sheet (#docxov / #pdfov) is fixed and inherits the A4 page's
+   zoom, so its box comes out as wide as the un-zoomed page and the text runs off the
+   screen. Size the box in screen pixels so it lays out at phone width in both views. */
+(function(){
+  if(!window.MutationObserver) return;
+  function fitReady(el){
+    if(!el) return;
+    var vv=window.visualViewport, s=(vv&&vv.scale)?vv.scale:1;
+    if(!(s>0)) s=1;
+    var w=(vv?vv.width:window.innerWidth)*s, h=(vv?vv.height:window.innerHeight)*s;
+    el.style.setProperty('width',w+'px','important');
+    el.style.setProperty('height',h+'px','important');
+    el.style.setProperty('left',((vv?vv.offsetLeft:0)*s)+'px','important');
+    el.style.setProperty('top',((vv?vv.offsetTop:0)*s)+'px','important');
+    el.style.setProperty('right','auto','important');
+    el.style.setProperty('bottom','auto','important');
+  }
+  function isReady(id){ return id==='docxov'||id==='pdfov' }
+  new MutationObserver(function(muts){
+    for(var i=0;i<muts.length;i++){
+      var add=muts[i].addedNodes;
+      for(var j=0;j<add.length;j++){
+        var n=add[j];
+        if(n.nodeType===1&&isReady(n.id)){
+          fitReady(n);
+          setTimeout(function(el){return function(){fitReady(el)}}(n),150);
+          setTimeout(function(el){return function(){fitReady(el)}}(n),700);
+        }
+      }
+    }
+  }).observe(document.body,{childList:true});
+  if(window.visualViewport){
+    window.visualViewport.addEventListener('resize',function(){
+      ['docxov','pdfov'].forEach(function(id){ fitReady(document.getElementById(id)) });
+    });
+  }
+})();
+
 /* ---------- say so when a restore just landed ---------- */
 try{
   if(sessionStorage.getItem(DONE)){
