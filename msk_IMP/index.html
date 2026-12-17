@@ -597,7 +597,7 @@ async function savePdfFile(){
   var h=document.createElement('div');h.textContent='Your PDF is ready ('+(Math.round(blob.size/104857.6)/10)+' MB)';h.style.marginBottom='14px';ov.appendChild(h);
   function btn(t,primary,fn,tip){var b=document.createElement('button');b.type='button';b.textContent=t;if(tip)b.title=tip;b.style.cssText='display:block;width:100%;max-width:320px;margin:8px auto;padding:14px 16px;font:600 17px -apple-system,Arial,sans-serif;border-radius:10px;border:1px solid #1b2a6b;'+(primary?'background:#1b2a6b;color:#fff':'background:#fff;color:#1b2a6b');b.addEventListener('click',fn);ov.appendChild(b)}
   btn('Open / Share',true,function(){var f=null;try{f=new File([blob],name,{type:'application/pdf'})}catch(e){}
-    if(f&&navigator.canShare&&navigator.canShare({files:[f]})){navigator.share({files:[f],title:name}).catch(function(){})}else{window.open(url,'_blank')}});
+    if(f&&navigator.canShare&&navigator.canShare({files:[f]})){navigator.share({files:[f]}).catch(function(){})}else{window.open(url,'_blank')}});
   btn('Print instead',false,function(){fitAll();window.print()},'Open the browser print dialog if the saved PDF will not open');
   var pn=document.createElement('div');pn.textContent='May be unstable on iPhone';pn.style.cssText='max-width:320px;margin:-2px auto 8px;font:13px/1.4 -apple-system,Arial,sans-serif;color:#5b6b82;text-align:center';ov.appendChild(pn);
   btn('Close',false,function(){ov.remove();setTimeout(function(){URL.revokeObjectURL(url)},120000)});
@@ -813,7 +813,7 @@ async function saveDocxFile(){
     var f=null;
     try{f=new File([blob],name,{type:DX_MIME})}catch(e){}
     if(f&&navigator.canShare&&navigator.canShare({files:[f]})){
-      navigator.share({files:[f],title:name}).catch(function(){
+      navigator.share({files:[f]}).catch(function(){
         var a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();
       });
       return;
