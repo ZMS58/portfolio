@@ -1701,4 +1701,297 @@ if(location.hash==='#form')setTimeout(openForm,220);
   if(rs) rs.addEventListener('click',function(){ setOpen(false) });
 })();
 </script>
+<style id="fillmode-v2-css">
+/* ===== fill form v2 (phone): section header + section picker + next-question bar ===== */
+#fmHead .fmttl{flex:1;min-width:0}
+#fmSecBtn{display:flex;align-items:center;gap:7px;width:100%;min-height:40px;box-sizing:border-box;
+  background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.55);border-radius:10px;
+  padding:4px 9px;margin:0;color:#fff;font:700 14.5px/1.2 inherit;text-align:left;cursor:pointer;
+  -webkit-tap-highlight-color:transparent}
+#fmSecBtn:active{background:rgba(255,255,255,.3)}
+#fmSecBtn .ar{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:0 0 auto;max-width:100%}
+#fmSecBtn .en{font-size:14.5px;font-weight:700;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:0 1 auto;min-width:0}
+#fmSecBtn .chev{font-size:12px;color:#cfe0f8;flex:none;margin-inline-start:auto;padding-inline-start:2px}
+#fmHead .fmsub{display:flex;align-items:center;gap:8px;margin-top:3px;min-width:0;overflow:visible;white-space:normal}
+#fmCount{font-size:11.5px;color:#bcd3f5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+#fmSavePill{flex:none;display:inline-flex;align-items:center;border-radius:999px;padding:6px 9px;
+  font:700 11px/1 inherit;background:rgba(143,240,182,.14);border:1px solid rgba(143,240,182,.5);color:#8ff0b6}
+#fmSavePill[hidden]{display:none!important}
+#fmSavePill.warn{background:rgba(255,196,120,.16);border-color:rgba(255,196,120,.55);color:#ffd79a}
+
+/* the current section is named in the header, so the in-body title is redundant */
+#fmBody .fms>h2{display:none!important}
+
+/* per-card progress and per-field ticks (counted from the real values) */
+#fmBody .fmcard>h3{flex-wrap:wrap}
+.fmcardn{margin-left:auto;font:700 11.5px/1 inherit;color:#4c7a5a;background:#e9f6ee;border-radius:20px;padding:4px 8px}
+.fmcardn.full{color:#1f8a4c}
+#fmBody .fmrow label{display:flex;align-items:baseline;flex-wrap:wrap;gap:6px}
+.fmok{font-size:11.5px;font-weight:700;color:#1f8a4c}
+.fmrow.cur input,.fmrow.cur textarea{border-color:#2f6fb5;background:#fff;box-shadow:0 0 0 3px rgba(47,111,181,.14)}
+
+/* section picker */
+#fmPick{position:absolute;inset:0;z-index:420000;display:flex;flex-direction:column;justify-content:flex-end}
+#fmPick[hidden]{display:none!important}
+.fmpdim{position:absolute;inset:0;background:rgba(10,20,45,.45)}
+.fmpsheet{position:relative;background:#fff;border-radius:20px 20px 0 0;box-shadow:0 -8px 30px rgba(10,20,60,.3);
+  max-height:80%;display:flex;flex-direction:column;padding-bottom:calc(10px + env(safe-area-inset-bottom))}
+.fmpgrab{width:38px;height:4px;border-radius:99px;background:#cdd9ea;margin:8px auto 0;flex:none}
+.fmphead{flex:none;display:flex;align-items:center;gap:10px;padding:8px 14px 10px;border-bottom:1px solid #e4ebf5}
+.fmpx{flex:none;width:32px;height:32px;border-radius:50%;border:0;background:#eef2f8;color:#41598a;font:16px/1 Arial;cursor:pointer}
+.fmpt{flex:1;min-width:0}
+.fmpt b{display:block;font-size:15.5px;font-weight:700;color:#14306b}
+.fmpt span{display:block;font-size:11.5px;color:#6b7c9c;margin-top:2px}
+#fmPList{flex:1;overflow:auto;padding:2px 8px 10px;-webkit-overflow-scrolling:touch}
+.fmpitem{display:flex;align-items:center;gap:8px;width:100%;padding:9px 10px;border:0;border-radius:12px;
+  background:none;font:inherit;color:#16305c;text-align:right;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.fmpitem.on{background:#e8f1fb}
+.fmpitem .nm{flex:1;min-width:0}
+.fmpitem .nm b{display:block;font-size:13.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fmpitem .nm em{display:block;font-style:normal;font-size:10.5px;color:#6b7c9c}
+.fmpitem .n{flex:none;font:700 11px/1 inherit;color:#41598a;background:#eef2f8;border-radius:20px;padding:5px 8px}
+.fmpitem.done .n{color:#1f8a4c;background:#e9f6ee}
+.fmpitem.on .n{color:#fff;background:#2f6fb5}
+
+/* keep the original floating Top button hidden: the header carries navigation */
+#fmTop{display:none!important}
+
+</style>
+<script id="fillmode-v2">
+(function(){
+'use strict';
+/* Fill form v2 (phone): names the section you are in, mirrors the real save state,
+   and puts one "next question" action at the bottom. Text, photos, autosave,
+   the A4 pages and the PDF/Word exports are untouched. */
+var SHEET=document.getElementById('fmSheet');
+if(!SHEET) return;
+var HEAD=document.getElementById('fmHead');
+var SCROLL=document.getElementById('fmScroll');
+var BODY=document.getElementById('fmBody');
+var JUMP=document.getElementById('fmJump');
+var $=function(s,r){return (r||document).querySelector(s)};
+var $$=function(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))};
+var clean=function(t){return String(t==null?'':t).replace(/\s+/g,' ').trim()};
+
+/* ---------- read the built form ---------- */
+function secs(){return $$('#fmBody > section.fms')}
+function meta(s){
+  var h=s.querySelector('h2'), en='', ar='';
+  if(h){
+    var e=h.querySelector('.fmen'), a=h.querySelector('.ar');
+    en=clean(e?e.textContent:h.textContent);
+    ar=clean(a?a.textContent:'');
+  }
+  if(en==='Student details') en='Details';
+  return {el:s,en:en||'Section',ar:ar||''};
+}
+function fieldsOf(s){return $$('.fmrow input,.fmrow textarea',s)}
+function has(f){return !!clean(f.value)}
+function countOf(s){var f=fieldsOf(s),n=0;for(var i=0;i<f.length;i++){if(has(f[i]))n++}return {total:f.length,filled:n}}
+function totals(){var S=secs(),d=0,t=0;S.forEach(function(s){var c=countOf(s);d+=c.filled;t+=c.total});return {done:d,total:t}}
+
+/* ---------- header: section name instead of "Portfolio form" ---------- */
+var ttl=HEAD?HEAD.querySelector('.fmttl'):null;
+var oldB=ttl?ttl.querySelector('b'):null;
+var secBtn=document.createElement('button');
+secBtn.type='button'; secBtn.id='fmSecBtn'; secBtn.setAttribute('aria-haspopup','dialog');
+var spAr=document.createElement('span'); spAr.className='ar';
+var spEn=document.createElement('span'); spEn.className='en';
+var spCh=document.createElement('span'); spCh.className='chev'; spCh.textContent='\u25be';
+secBtn.appendChild(spAr); secBtn.appendChild(spEn); secBtn.appendChild(spCh);
+if(ttl){ if(oldB) ttl.replaceChild(secBtn,oldB); else ttl.appendChild(secBtn) }
+
+var sub=ttl?ttl.querySelector('.fmsub'):null;
+var oldProg=sub&&sub.children.length?sub.children[0]:null;
+if(oldProg) oldProg.style.display='none';
+var oldSave=document.getElementById('fmSave');
+if(oldSave) oldSave.style.display='none';
+var cnt=document.createElement('span'); cnt.id='fmCount';
+if(sub) sub.appendChild(cnt);
+if(JUMP) JUMP.hidden=true;
+var home=document.getElementById('fmHome');
+if(home&&home.parentNode) home.parentNode.removeChild(home);
+
+var pill=document.createElement('span'); pill.id='fmSavePill'; pill.hidden=true;
+HEAD.appendChild(pill);
+var barStat=document.getElementById('barStat');
+function paintPill(){
+  var t=barStat?clean(barStat.textContent):'';
+  if(!t){pill.hidden=true;pill.textContent='';return}
+  pill.hidden=false; pill.textContent=t;
+  var ok=t.indexOf('\u0645\u062d\u0641\u0648\u0638')>=0||t.indexOf('\u0627\u062a\u0631\u062c\u0639')>=0;
+  pill.className=ok?'':'warn';
+}
+if(barStat&&window.MutationObserver){
+  new MutationObserver(paintPill).observe(barStat,{childList:true,characterData:true,subtree:true});
+}
+paintPill();
+
+/* ---------- state ---------- */
+var active=0;
+function state(){
+  var S=secs(); if(!S.length) return null;
+  if(active<0||active>=S.length) active=0;
+  var f=fieldsOf(S[active]), n=0, ne=-1;
+  for(var i=0;i<f.length;i++){ if(has(f[i])) n++; else if(ne<0) ne=i }
+  return {S:S,sec:S[active],fields:f,filled:n,total:f.length,nextEmpty:ne};
+}
+function update(){
+  var st=state(); if(!st) return;
+  var m=meta(st.sec);
+  /* the button carries the section name on its own; the Arabic stays in the list */
+  spAr.textContent=''; spAr.style.display='none';
+  spEn.textContent=m.en; spEn.style.display='';
+  var T=totals();
+  cnt.textContent='\u062e\u0644\u0635\u062a '+T.done+' \u0645\u0646 '+T.total;
+  /* the soft ring always sits on the next empty answer of this section */
+  $$('#fmBody .fmrow.cur').forEach(function(r){r.classList.remove('cur')});
+  if(st.nextEmpty>=0){
+    var row=st.fields[st.nextEmpty].closest?st.fields[st.nextEmpty].closest('.fmrow'):null;
+    if(row) row.classList.add('cur');
+  }
+}
+
+/* ---------- per-card and per-field marks, counted from the real values ---------- */
+function marks(){
+  /* one-line answers stay one line: the A4 source of some of them is a textarea,
+     which left an inline height on the single-line control */
+  $$('#fmBody .fmrow input').forEach(function(i){ if(i.style.height) i.style.height='' });
+  $$('#fmBody .fmcard').forEach(function(card){
+    var f=$$('.fmrow input,.fmrow textarea',card);
+    if(!f.length) return;
+    var n=0;
+    for(var i=0;i<f.length;i++){if(has(f[i]))n++}
+    var h3=card.querySelector('h3');
+    if(h3){
+      var c=h3.querySelector('.fmcardn');
+      if(!c){c=document.createElement('span');c.className='fmcardn';h3.appendChild(c)}
+      c.textContent=n+' / '+f.length;
+      c.className='fmcardn'+(n===f.length?' full':'');
+    }
+  });
+  $$('#fmBody .fmrow').forEach(function(row){
+    var f=row.querySelector('input,textarea');
+    var lab=row.querySelector('label');
+    if(!f||!lab) return;
+    var ok=lab.querySelector('.fmok');
+    if(has(f)&&!ok){ok=document.createElement('span');ok.className='fmok';ok.textContent='\u2713';lab.appendChild(ok)}
+    else if(!has(f)&&ok){ok.parentNode.removeChild(ok)}
+  });
+}
+function refresh(){marks();update()}
+var tmr=0;
+function soon(){ if(tmr) clearTimeout(tmr); tmr=setTimeout(function(){tmr=0;refresh()},50) }
+
+/* ---------- scroll tracking ---------- */
+function syncActive(){
+  var S=secs(); if(!S.length) return;
+  var top=SCROLL.scrollTop, ref=SCROLL.getBoundingClientRect().top, idx=0;
+  for(var i=0;i<S.length;i++){
+    var t=S[i].getBoundingClientRect().top-ref+top;
+    if(top>=t-24) idx=i;
+  }
+  if(idx!==active){active=idx;update()}
+}
+SCROLL.addEventListener('scroll',syncActive,{passive:true});
+/* iOS sometimes withholds scroll events inside a nested scroller; this keeps the
+   header honest while the form is open (10 cheap rect reads every half second) */
+var watchT=0;
+function watch(){
+  if(watchT) return;
+  watchT=setInterval(function(){
+    if(SHEET.hidden){clearInterval(watchT);watchT=0;return}
+    syncActive();
+  },500);
+}
+
+/* ---------- go to the next question ---------- */
+function goTo(i){
+  var S=secs(), s=S[i]; if(!s) return;
+  active=i;
+  var top=s.getBoundingClientRect().top-SCROLL.getBoundingClientRect().top+SCROLL.scrollTop-8;
+  if(SCROLL.scrollTo) SCROLL.scrollTo({top:top,behavior:'smooth'}); else SCROLL.scrollTop=top;
+  update();
+}
+function focusNextField(from){
+  var st=state(); if(!st) return;
+  var i=st.fields.indexOf(from);
+  if(i>=0&&i+1<st.fields.length){ var f=st.fields[i+1];
+    try{f.focus({preventScroll:true})}catch(_){f.focus()}
+    try{f.scrollIntoView({block:'center',behavior:'smooth'})}catch(_){f.scrollIntoView()}
+    return;
+  }
+  var nx=st.S[active+1];
+  if(nx){ goTo(active+1); var nf=fieldsOf(nx)[0]; if(nf) setTimeout(function(){try{nf.focus({preventScroll:true})}catch(_){nf.focus()}},380) }
+}
+/* Return moves to the next question in a one-line field; textareas keep their newlines. */
+BODY.addEventListener('keydown',function(e){
+  if(e.key!=='Enter'||e.shiftKey||e.ctrlKey||e.altKey||e.metaKey) return;
+  var t=e.target;
+  if(!t||t.tagName!=='INPUT'||t.type!=='text') return;
+  e.preventDefault();
+  focusNextField(t);
+},true);
+
+/* ---------- section picker ---------- */
+var PICK=document.createElement('div'); PICK.id='fmPick'; PICK.hidden=true;
+var dim=document.createElement('div'); dim.className='fmpdim';
+var pane=document.createElement('div'); pane.className='fmpsheet';
+var grab=document.createElement('div'); grab.className='fmpgrab';
+var phead=document.createElement('div'); phead.className='fmphead';
+var pX=document.createElement('button'); pX.type='button'; pX.className='fmpx'; pX.textContent='\u2715';
+var pT=document.createElement('div'); pT.className='fmpt'; pT.setAttribute('dir','rtl');
+var pTb=document.createElement('b'); pTb.textContent='\u0627\u0644\u0623\u0642\u0633\u0627\u0645';
+var pTs=document.createElement('span'); pTs.id='fmSum';
+pT.appendChild(pTb); pT.appendChild(pTs);
+phead.appendChild(pX); phead.appendChild(pT);
+var plist=document.createElement('div'); plist.id='fmPList';
+pane.appendChild(grab); pane.appendChild(phead); pane.appendChild(plist);
+PICK.appendChild(dim); PICK.appendChild(pane);
+SHEET.appendChild(PICK);
+
+function openPick(){
+  var S=secs(), tot=0, don=0;
+  plist.textContent='';
+  S.forEach(function(s,i){
+    var c=countOf(s), m=meta(s);
+    tot+=c.total; don+=c.filled;
+    var row=document.createElement('button');
+    row.type='button'; row.className='fmpitem'+(i===active?' on':'')+(c.total&&c.filled===c.total?' done':'');
+    row.setAttribute('dir','rtl');
+    var nm=document.createElement('span'); nm.className='nm';
+    var b=document.createElement('b'); b.textContent=m.ar||m.en;
+    var em=document.createElement('em'); em.textContent=m.ar?m.en:'';
+    nm.appendChild(b); if(m.ar) nm.appendChild(em);
+    var n=document.createElement('span'); n.className='n';
+    n.textContent=c.filled+'/'+c.total+(c.total&&c.filled===c.total?' \u2713':'');
+    row.appendChild(nm); row.appendChild(n);
+    row.addEventListener('click',function(){closePick();goTo(i)});
+    plist.appendChild(row);
+  });
+  pTs.textContent=don+' \u0645\u0646 '+tot+' \u0625\u062c\u0627\u0628\u0629 \u0645\u062a\u0633\u062c\u0644\u0629';
+  PICK.hidden=false;
+  var curRow=plist.querySelector('.fmpitem.on');
+  if(curRow&&curRow.scrollIntoView){ try{curRow.scrollIntoView({block:'center'})}catch(_){curRow.scrollIntoView()} }
+}
+function closePick(){PICK.hidden=true}
+secBtn.addEventListener('click',openPick);
+pX.addEventListener('click',closePick);
+dim.addEventListener('click',closePick);
+document.addEventListener('keydown',function(e){ if(e.key==='Escape'&&!PICK.hidden) closePick() });
+
+/* ---------- keep it in step with the form ---------- */
+BODY.addEventListener('input',soon,true);
+if(window.MutationObserver){
+  new MutationObserver(function(){
+    if(SHEET.hidden){ closePick() }
+    else { setTimeout(refresh,90); setTimeout(refresh,400); setTimeout(refresh,900); watch() }
+  }).observe(SHEET,{attributes:true,attributeFilter:['hidden']});
+}
+var bFill=document.getElementById('bFill');
+if(bFill) bFill.addEventListener('click',function(){setTimeout(refresh,120)});
+setTimeout(refresh,60);
+})();
+
+</script>
 <script data-goatcounter="https://zms58.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script></body></html>
