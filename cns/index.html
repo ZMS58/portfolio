@@ -555,13 +555,13 @@ function coverValue(label){
   }
   return '';
 }
-function pdfFileName(fallback){
+function pdfFileName(fallback,module){
   var who=pdfPart(coverValue('student name:'));
   var grp=pdfPart(coverValue('group:'));
   if(!who)return fallback;
-  if(!grp)return who+'.pdf';
+  if(!grp)return who+' - '+module+'.pdf';
   if(/^[A-Za-z0-9]{1,6}$/.test(grp)&&!/^group/i.test(grp))grp='Group '+grp;
-  return who+' - '+grp+'.pdf';
+  return who+' - '+grp+' - '+module+'.pdf';
 }
 async function savePdfFile(){
   if(pdfBusy)return;pdfBusy=true;
@@ -599,7 +599,7 @@ async function savePdfFile(){
     root.classList.remove('pdf');fitAll();window.scrollTo(0,sy);pdfBusy=false;
   }
   if(!blob){ov.remove();return}
-  var url=URL.createObjectURL(blob),name=pdfFileName('Student_Portfolio_CNS.pdf');
+  var url=URL.createObjectURL(blob),name=pdfFileName('Student_Portfolio_CNS.pdf','CNS');
   ov.textContent='';
   var h=document.createElement('div');h.textContent='Your PDF is ready ('+(Math.round(blob.size/104857.6)/10)+' MB)';h.style.marginBottom='14px';ov.appendChild(h);
   function btn(t,primary,fn,tip){var b=document.createElement('button');b.type='button';b.textContent=t;if(tip)b.title=tip;b.style.cssText='display:block;width:100%;max-width:320px;margin:8px auto;padding:14px 16px;font:600 17px -apple-system,Arial,sans-serif;border-radius:10px;border:1px solid #1b2a6b;'+(primary?'background:#1b2a6b;color:#fff':'background:#fff;color:#1b2a6b');b.addEventListener('click',fn);ov.appendChild(b)}
