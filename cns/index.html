@@ -1705,11 +1705,14 @@ if(location.hash==='#form')setTimeout(openForm,220);
 <style id="fillmode-v2-css">
 /* ===== fill form v2 (phone): section header + section picker + next-question bar ===== */
 #fmHead .fmttl{flex:1;min-width:0}
-#fmSecBtn{display:flex;align-items:baseline;gap:6px;width:100%;background:none;border:0;padding:0;margin:0;
-  color:#fff;font:700 15.5px/1.25 inherit;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent}
-#fmSecBtn .ar{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
-#fmSecBtn .en{font-size:12px;font-weight:600;color:#bcd3f5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
-#fmSecBtn .chev{font-size:10px;color:#bcd3f5;flex:none}
+#fmSecBtn{display:flex;align-items:center;gap:7px;width:100%;min-height:40px;box-sizing:border-box;
+  background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.55);border-radius:10px;
+  padding:4px 9px;margin:0;color:#fff;font:700 14.5px/1.2 inherit;text-align:left;cursor:pointer;
+  -webkit-tap-highlight-color:transparent}
+#fmSecBtn:active{background:rgba(255,255,255,.3)}
+#fmSecBtn .ar{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:0 0 auto;max-width:100%}
+#fmSecBtn .en{font-size:11px;font-weight:600;color:#cfe0f8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1 1 auto;min-width:0}
+#fmSecBtn .chev{font-size:12px;color:#cfe0f8;flex:none;margin-inline-start:auto;padding-inline-start:2px}
 #fmHead .fmsub{display:flex;align-items:center;gap:8px;margin-top:3px;min-width:0;overflow:visible;white-space:normal}
 #fmCount{font-size:11.5px;color:#bcd3f5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 #fmSavePill{flex:none;display:inline-flex;align-items:center;border-radius:999px;padding:6px 9px;
@@ -1727,18 +1730,6 @@ if(location.hash==='#form')setTimeout(openForm,220);
 #fmBody .fmrow label{display:flex;align-items:baseline;flex-wrap:wrap;gap:6px}
 .fmok{font-size:11.5px;font-weight:700;color:#1f8a4c}
 .fmrow.cur input,.fmrow.cur textarea{border-color:#2f6fb5;background:#fff;box-shadow:0 0 0 3px rgba(47,111,181,.14)}
-
-/* bottom next-question bar */
-#fmBar{flex:none;display:flex;align-items:center;gap:10px;background:#fff;border-top:1px solid #d7e1ef;
-  padding:10px 12px calc(12px + env(safe-area-inset-bottom));box-shadow:0 -3px 12px rgba(20,48,107,.08)}
-#fmBar .fmcap{flex:1;min-width:0;text-align:right}
-#fmBar .fmcap b{display:block;font-size:12.5px;font-weight:700;color:#243b63;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#fmBar .fmcap span{display:block;font-size:11px;color:#6b7c9c;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#fmNextBtn{flex:none;height:48px;padding:0 16px;border:0;border-radius:12px;background:#14306b;color:#fff;
-  font:700 14.5px/1 inherit;cursor:pointer}
-#fmNextBtn:active{background:#1c3f86}
-/* the section picker covers "jump anywhere", so the floating Top button is gone */
-#fmTop{display:none!important}
 
 /* section picker */
 #fmPick{position:absolute;inset:0;z-index:420000;display:flex;flex-direction:column;justify-content:flex-end}
@@ -1789,11 +1780,13 @@ function meta(s){
     en=clean(e?e.textContent:h.textContent);
     ar=clean(a?a.textContent:'');
   }
+  if(en==='Student details') en='Details';
   return {el:s,en:en||'Section',ar:ar||''};
 }
 function fieldsOf(s){return $$('.fmrow input,.fmrow textarea',s)}
 function has(f){return !!clean(f.value)}
 function countOf(s){var f=fieldsOf(s),n=0;for(var i=0;i<f.length;i++){if(has(f[i]))n++}return {total:f.length,filled:n}}
+function totals(){var S=secs(),d=0,t=0;S.forEach(function(s){var c=countOf(s);d+=c.filled;t+=c.total});return {done:d,total:t}}
 
 /* ---------- header: section name instead of "Portfolio form" ---------- */
 var ttl=HEAD?HEAD.querySelector('.fmttl'):null;
@@ -1832,15 +1825,6 @@ if(barStat&&window.MutationObserver){
 }
 paintPill();
 
-/* ---------- bottom bar ---------- */
-var BAR=document.createElement('div'); BAR.id='fmBar';
-var cap=document.createElement('div'); cap.className='fmcap'; cap.setAttribute('dir','rtl');
-var cap1=document.createElement('b'); var cap2=document.createElement('span');
-cap.appendChild(cap1); cap.appendChild(cap2);
-var nextBtn=document.createElement('button'); nextBtn.type='button'; nextBtn.id='fmNextBtn';
-BAR.appendChild(cap); BAR.appendChild(nextBtn);
-SHEET.appendChild(BAR);
-
 /* ---------- state ---------- */
 var active=0;
 function state(){
@@ -1856,22 +1840,8 @@ function update(){
   spAr.textContent=m.ar||m.en;
   spEn.textContent=m.ar?m.en:'';
   spEn.style.display=m.ar?'':'none';
-  cnt.textContent='\u0627\u0644\u0642\u0633\u0645 '+(active+1)+' \u0645\u0646 '+st.S.length+
-    ' \u00b7 \u0645\u062a\u0633\u062c\u0644 '+st.filled+' \u0645\u0646 '+st.total;
-  var left=st.total-st.filled;
-  if(left>0){
-    cap1.textContent='\u0627\u0644\u0633\u0624\u0627\u0644 '+(st.nextEmpty+1)+' \u0645\u0646 '+st.total+
-      ' \u0641\u064a \u0627\u0644\u0642\u0633\u0645 \u062f\u0647';
-    cap2.textContent='\u0641\u0627\u0636\u0644 '+left+' '+(left===1?'\u0633\u0624\u0627\u0644 \u0648\u0627\u062d\u062f':
-      left===2?'\u0633\u0624\u0627\u0644\u064a\u0646':
-      (left>=3&&left<=10?'\u0623\u0633\u0626\u0644\u0629':'\u0633\u0624\u0627\u0644'));
-    nextBtn.textContent='\u0627\u0644\u0633\u0624\u0627\u0644 \u0627\u0644\u062a\u0627\u0644\u064a \u2193';
-  }else{
-    var nx=st.S[active+1];
-    cap1.textContent='\u062e\u0644\u0635\u062a \u0627\u0644\u0642\u0633\u0645 \u062f\u0647';
-    cap2.textContent=nx?('\u0627\u0644\u062c\u0627\u064a: '+(meta(nx).ar||meta(nx).en)):'\u0622\u062e\u0631 \u0642\u0633\u0645';
-    nextBtn.textContent=nx?'\u0627\u0644\u0642\u0633\u0645 \u0627\u0644\u062a\u0627\u0644\u064a \u2192':'\u062e\u0644\u0635\u062a \u2713';
-  }
+  var T=totals();
+  cnt.textContent='\u062e\u0644\u0635\u062a '+T.done+' \u0645\u0646 '+T.total;
   /* the soft ring always sits on the next empty answer of this section */
   $$('#fmBody .fmrow.cur').forEach(function(r){r.classList.remove('cur')});
   if(st.nextEmpty>=0){
@@ -1941,23 +1911,6 @@ function goTo(i){
   if(SCROLL.scrollTo) SCROLL.scrollTo({top:top,behavior:'smooth'}); else SCROLL.scrollTop=top;
   update();
 }
-function goNext(){
-  var st=state(); if(!st) return;
-  if(st.nextEmpty>=0){
-    var f=st.fields[st.nextEmpty];
-    try{f.focus({preventScroll:true})}catch(_){f.focus()}
-    try{f.scrollIntoView({block:'center',behavior:'smooth'})}catch(_){f.scrollIntoView()}
-    return;
-  }
-  var nx=st.S[active+1];
-  if(nx){
-    goTo(active+1);
-    var nf=fieldsOf(nx)[0];
-    if(nf) setTimeout(function(){try{nf.focus({preventScroll:true})}catch(_){nf.focus()}},380);
-  }else{
-    if(SCROLL.scrollTo) SCROLL.scrollTo({top:SCROLL.scrollHeight,behavior:'smooth'});
-  }
-}
 function focusNextField(from){
   var st=state(); if(!st) return;
   var i=st.fields.indexOf(from);
@@ -1969,8 +1922,6 @@ function focusNextField(from){
   var nx=st.S[active+1];
   if(nx){ goTo(active+1); var nf=fieldsOf(nx)[0]; if(nf) setTimeout(function(){try{nf.focus({preventScroll:true})}catch(_){nf.focus()}},380) }
 }
-nextBtn.addEventListener('click',goNext);
-
 /* Return moves to the next question in a one-line field; textareas keep their newlines. */
 BODY.addEventListener('keydown',function(e){
   if(e.key!=='Enter'||e.shiftKey||e.ctrlKey||e.altKey||e.metaKey) return;
