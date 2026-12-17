@@ -79,7 +79,9 @@ footer{margin-top:22px;padding-top:14px;border-top:1px solid var(--ink);text-ali
 .made{display:block;font:500 9.5px/1.4 var(--mono);letter-spacing:.18em;text-transform:uppercase;color:var(--mut);margin-bottom:5px}
 .credit{display:block;font-family:var(--serif);font-size:16px;line-height:1.35;color:var(--ink)}
 .credit .zms{font:500 11px/1 var(--mono);letter-spacing:.04em;color:var(--accent);white-space:nowrap}
-.contact{display:inline-flex;align-items:baseline;gap:7px;margin-top:10px;font:500 10.5px/1.4 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--mut);text-decoration:none;border-bottom:1px solid var(--rule);padding-bottom:3px}
+.wa-label{display:block;margin-top:13px;font:500 9.5px/1.4 var(--mono);letter-spacing:.18em;text-transform:uppercase;color:var(--mut)}
+.contacts{display:flex;flex-direction:column;align-items:center;gap:7px;margin-top:7px}
+.contact{display:inline-flex;align-items:baseline;gap:7px;font:500 10.5px/1.4 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--mut);text-decoration:none;border-bottom:1px solid var(--rule);padding-bottom:3px}
 .contact b{font-weight:500;color:var(--ink);letter-spacing:.06em}
 .contact:hover,.contact:focus-visible{color:var(--accent);border-bottom-color:var(--accent);outline:none}
 
@@ -121,7 +123,11 @@ footer{margin-top:22px;padding-top:14px;border-top:1px solid var(--ink);text-ali
   <footer>
     <span class="made">Made by</span>
     <span class="credit">Youssef Waleed &amp; Mohamed Salah <span class="zms">(zms58)</span></span>
-    <a class="contact" href="https://wa.me/201108307159" target="_blank" rel="noopener">WhatsApp <b>0110 830 7159</b></a>
+    <span class="wa-label">WhatsApp</span>
+    <div class="contacts">
+      <a class="contact" href="https://wa.me/201108307159" target="_blank" rel="noopener">Youssef <b>0110 830 7159</b></a>
+      <a class="contact" href="https://wa.me/201110343081" target="_blank" rel="noopener">Mohamed <b>0111 034 3081</b></a>
+    </div>
   </footer>
 </div>
 
