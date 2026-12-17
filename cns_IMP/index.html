@@ -2476,30 +2476,10 @@ setTimeout(fixEndCard,400);
     var nodes=root.querySelectorAll?root.querySelectorAll('div,span,p'):[];
     for(var i=0;i<nodes.length;i++){ if(kill(nodes[i])) return }
   }
-  /* the "file is ready" sheet is laid out in the A4 page's scaled space; size it in screen pixels */
-  function fitOverlay(el){
-    var vv=window.visualViewport, s=(vv&&vv.scale)?vv.scale:1;
-    if(!(s>0)||s>0.99) return;
-    var w=(vv?vv.width:window.innerWidth)*s, h=(vv?vv.height:window.innerHeight)*s;
-    el.style.zoom=1/s;
-    el.style.width=w+'px'; el.style.height=h+'px';
-    el.style.left=((vv?vv.offsetLeft:0)*s)+'px';
-    el.style.top=((vv?vv.offsetTop:0)*s)+'px';
-    el.style.right='auto'; el.style.bottom='auto';
-  }
-  function maybeOverlay(el){
-    if(!el||el.nodeType!==1||el.tagName!=='DIV') return;
-    var cs=getComputedStyle(el);
-    if(cs.position!=='fixed') return;
-    if((el.textContent||'').indexOf('is ready')<0) return;
-    fitOverlay(el);
-    /* the page sets its own zoom on the sheet a moment later; keep our size on top of it */
-    [60,200,500,1100].forEach(function(t){ setTimeout(function(){ fitOverlay(el) },t) });
-  }
   new MutationObserver(function(muts){
     for(var i=0;i<muts.length;i++){
       var add=muts[i].addedNodes;
-      for(var j=0;j<add.length;j++){ sweep(add[j]); maybeOverlay(add[j]) }
+      for(var j=0;j<add.length;j++) sweep(add[j]);
     }
   }).observe(document.body,{childList:true,subtree:true});
 })();
