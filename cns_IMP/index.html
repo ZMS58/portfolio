@@ -2493,6 +2493,8 @@ setTimeout(fixEndCard,400);
     if(cs.position!=='fixed') return;
     if((el.textContent||'').indexOf('is ready')<0) return;
     fitOverlay(el);
+    /* the page sets its own zoom on the sheet a moment later; keep our size on top of it */
+    [60,200,500,1100].forEach(function(t){ setTimeout(function(){ fitOverlay(el) },t) });
   }
   new MutationObserver(function(muts){
     for(var i=0;i<muts.length;i++){
