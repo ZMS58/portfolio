@@ -3,103 +3,112 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#ebe9e3" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#101315" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#eceff5" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0a1220" media="(prefers-color-scheme: dark)">
 <title>Zagazig Medical Student Portfolios 2026–2027</title><link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2213%22%20fill%3D%22%2310294a%22%2F%3E%3Cpath%20d%3D%22M27%2011h10v16h16v10H37v16H27V37H11V27h16z%22%20fill%3D%22%23fff%22%2F%3E%3Ccircle%20cx%3D%2248%22%20cy%3D%2216%22%20r%3D%226%22%20fill%3D%22%23d8b268%22%2F%3E%3C%2Fsvg%3E">
 <style>
 :root{
   color-scheme:light dark;
-  --page:#ebe9e3;
-  --card:#f8f7f2;
-  --ink:#1c1f23;
-  --head:#1c1f23;
-  --mut:#6b7178;
-  --hair:#d9d6ce;
-  --track:#e3e1d9;
-  --accent:#2f6b52;
-  --card-shadow:0 1px 0 rgba(28,31,35,.03);
+  --page:#eceff5;
+  --sheet:#ffffff;
+  --band:#10294a;
+  --head:#10294a;
+  --ink:#16202e;
+  --mut:#5c6b80;
+  --gold:#a8823c;
+  --gold-text:#8f6b2d;
+  --rule:#d6dde8;
+  --tint:#f3f6fa;
+  --year-fg:#c9d6e8;
+  --btn-hover-bg:#10294a;
+  --btn-hover-fg:#ffffff;
+  --sheet-shadow:0 1px 0 rgba(16,41,74,.04);
+  --serif:"Iowan Old Style",Georgia,"Times New Roman",serif;
   --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
-  --mono:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,monospace;
 }
 @media (prefers-color-scheme:dark){
   :root{
-    --page:#101315;
-    --card:#1c2125;
-    --ink:#e8e7e2;
-    --head:#e8e7e2;
-    --mut:#98a0a6;
-    --hair:#2a3034;
-    --track:#272d32;
-    --accent:#84bd9f;
-    --card-shadow:0 1px 0 rgba(0,0,0,.35);
+    --page:#0a1220;
+    --sheet:#101d2f;
+    --band:#152944;
+    --head:#e9eef7;
+    --ink:#e9eef7;
+    --mut:#9cb0c9;
+    --gold:#d8b268;
+    --gold-text:#d8b268;
+    --rule:#23344c;
+    --tint:#14243a;
+    --year-fg:#a8bdd8;
+    --btn-hover-bg:#d8b268;
+    --btn-hover-fg:#0b1523;
+    --sheet-shadow:0 1px 0 rgba(0,0,0,.4);
   }
 }
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--page);color:var(--ink);font-family:var(--sans);line-height:1.5;padding:0 14px calc(22px + env(safe-area-inset-bottom))}
-.wrap{max-width:640px;margin:0 auto;padding-top:calc(18px + env(safe-area-inset-top))}
+.sheet{max-width:640px;margin:0 auto;background:var(--sheet);border:1px solid var(--rule);border-radius:4px;overflow:hidden;box-shadow:var(--sheet-shadow)}
 
-.top{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding-bottom:10px;border-bottom:1px solid var(--hair)}
-.inst{font:600 9.5px/1.5 var(--sans);letter-spacing:.18em;text-transform:uppercase;color:var(--mut)}
-.year{font:600 9.5px/1.5 var(--mono);letter-spacing:.08em;color:var(--mut);white-space:nowrap}
+/* crest */
+.crest{padding:calc(22px + env(safe-area-inset-top)) 18px 16px;text-align:center;border-bottom:3px double var(--gold)}
+.emblem{width:44px;height:44px;margin:0 auto 10px;border:1px solid var(--gold);border-radius:50%;display:grid;place-items:center;font:600 13px/1 var(--serif);letter-spacing:.08em;color:var(--gold)}
+.inst{font:600 11px/1.4 var(--sans);letter-spacing:.22em;text-transform:uppercase;color:var(--head)}
+.fac{font:400 10.5px/1.6 var(--sans);letter-spacing:.2em;text-transform:uppercase;color:var(--mut)}
 
-h1{margin:17px 0 0;font:600 29px/1.12 var(--sans);letter-spacing:-.028em;color:var(--head)}
-.sub{margin-top:7px;font:400 11.5px/1.55 var(--sans);color:var(--mut)}
-.sub b{font-weight:600;color:var(--ink)}
+/* title band */
+.band{background:var(--band);color:#fff;text-align:center;padding:22px 18px 20px;position:relative;border-bottom:1px solid rgba(216,178,104,.35)}
+.band::after{content:"";position:absolute;left:50%;bottom:0;width:64px;height:2px;margin-left:-32px;background:var(--gold)}
+.band h1{margin:0;font:600 27px/1.15 var(--serif);letter-spacing:-.01em;color:#fff}
+.band .year{margin-top:9px;font:500 10px/1.4 var(--sans);letter-spacing:.24em;text-transform:uppercase;color:var(--year-fg)}
 
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:17px}
-.card{display:flex;flex-direction:column;background:var(--card);border:1px solid var(--hair);border-radius:12px;padding:12px 12px 0;text-decoration:none;color:var(--ink);box-shadow:var(--card-shadow)}
-.card:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-.nm{font:600 15px/1.25 var(--sans);letter-spacing:-.012em;color:var(--head)}
-.mt{margin-top:3px;font:600 6.5px/1.45 var(--sans);letter-spacing:.13em;text-transform:uppercase;color:var(--mut)}
-.ds{margin-top:6px;font-size:10px;line-height:1.45;color:var(--mut)}
+/* module table */
+main{padding:0 0 4px}
+.tblhead{display:flex;justify-content:space-between;gap:10px;padding:12px 18px 10px;background:var(--tint);border-bottom:1px solid var(--rule);font:600 9.5px/1.4 var(--sans);letter-spacing:.18em;text-transform:uppercase;color:var(--mut)}
+.rows{list-style:none;margin:0;padding:0}
+.row{display:grid;grid-template-columns:20px 1fr auto;gap:11px;align-items:center;padding:14px 18px;border-bottom:1px solid var(--rule)}
+.row:last-child{border-bottom:0}
+.ix{font:600 11px/1.6 var(--serif);color:var(--gold-text);letter-spacing:.04em}
+.nm{font:600 19px/1.2 var(--serif);color:var(--head);display:block}
+.mt{display:block;margin-top:3px;font:500 9.5px/1.4 var(--sans);letter-spacing:.16em;text-transform:uppercase;color:var(--mut)}
+.ds{display:block;margin-top:4px;font-size:11.5px;line-height:1.45;color:var(--mut)}
+.st{display:block;margin-top:6px;font:500 9.5px/1.4 var(--sans);letter-spacing:.14em;text-transform:uppercase;color:var(--gold-text)}
+.open{display:inline-flex;align-items:center;gap:6px;padding:11px 13px;border:1.5px solid var(--gold-text);border-radius:3px;color:var(--gold-text);font:600 11px/1 var(--sans);letter-spacing:.12em;text-transform:uppercase;text-decoration:none;white-space:nowrap;background:transparent}
+.open:hover,.open:focus-visible{background:var(--btn-hover-bg);color:var(--btn-hover-fg);outline:none}
 
-.num{margin-top:12px;display:flex;align-items:baseline;gap:4px}
-.num b{font:600 25px/1 var(--sans);letter-spacing:-.04em;font-variant-numeric:tabular-nums;color:var(--head)}
-.num s{font:600 9.5px/1 var(--mono);color:var(--mut);text-decoration:none;letter-spacing:.02em}
-.num.none b{font:600 19px/1 var(--sans);color:var(--mut);letter-spacing:0}
-.lab{margin-top:4px;font:600 6.5px/1.4 var(--sans);letter-spacing:.16em;text-transform:uppercase;color:var(--mut)}
-.bar{height:3px;margin:9px 0 12px;border-radius:2px;background:var(--track);overflow:hidden}
-.bar i{display:block;height:100%;width:0;background:var(--accent);border-radius:2px;transition:width .3s ease}
-
-.go{margin:auto -12px 0;padding:10px 12px;border-top:1px solid var(--hair);display:flex;align-items:center;justify-content:space-between;font:600 8px/1 var(--sans);letter-spacing:.1em;text-transform:uppercase;color:var(--accent)}
-.go i{font-style:normal;font-size:11px}
-
-footer{margin-top:16px;padding:13px 0 0;border-top:1px solid var(--hair)}
-.made{font:600 7px/1.4 var(--sans);letter-spacing:.18em;text-transform:uppercase;color:var(--mut)}
-.credit{display:block;margin-top:4px;font:600 12px/1.45 var(--sans);color:var(--head)}
-.credit .z{font-weight:600;color:var(--mut)}
-.wa{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:10px}
-.wa a{display:inline-flex;align-items:baseline;gap:7px;padding-bottom:2px;border-bottom:1px solid var(--hair);font:600 8.5px/1.6 var(--mono);letter-spacing:.05em;color:var(--mut);text-decoration:none}
-.wa a b{font-weight:600;color:var(--ink);letter-spacing:.02em}
-.wa a:hover,.wa a:focus-visible{border-bottom-color:var(--accent)}
-
-@media (max-width:389px){
-  .inst{font-size:8.5px;letter-spacing:.15em}
-}
-@media (max-width:339px){
-  .inst .fac{display:none}
-  h1{font-size:25px}
-  .grid{grid-template-columns:1fr;gap:9px}
-  .card{padding:11px 12px 0}
-  .num{margin-top:10px}
-  .num b{font-size:23px}
-  .go{margin-top:10px}
-}
+/* footer */
+footer{border-top:3px double var(--gold);padding:16px 18px 20px;text-align:center;background:var(--sheet)}
+.made{font:500 9.5px/1.5 var(--sans);letter-spacing:.18em;text-transform:uppercase;color:var(--mut)}
+.credit{display:block;margin-top:4px;font:600 14px/1.35 var(--serif);color:var(--head)}
+.credit .z{font:500 10px/1 var(--sans);letter-spacing:.06em;color:var(--gold-text)}
+.wa-h{display:block;margin-top:14px;padding-top:12px;border-top:1px solid var(--rule);font:500 9px/1.4 var(--sans);letter-spacing:.2em;text-transform:uppercase;color:var(--mut)}
+.wa{display:flex;flex-direction:column;align-items:center;gap:5px;margin-top:8px}
+.wa a{display:inline-flex;align-items:baseline;gap:7px;padding-bottom:3px;border-bottom:1px solid var(--rule);font:500 11px/1.5 var(--sans);letter-spacing:.06em;color:var(--mut);text-decoration:none}
+.wa a b{font-weight:600;color:var(--head);letter-spacing:.02em}
+.wa a:hover{border-bottom-color:var(--gold)}
 </style>
 </head>
 <body>
-<div class="wrap">
-  <div class="top"><span class="inst">Zagazig University<span class="fac"> &middot; Faculty of Medicine</span></span><span class="year">2026&ndash;27</span></div>
+<div class="sheet">
+  <header class="crest">
+    <div class="emblem">ZM</div>
+    <div class="inst">Zagazig University</div>
+    <div class="fac">Faculty of Medicine</div>
+  </header>
 
-  <h1>Undergraduate Portfolios</h1>
-  <div class="sub">Second-year cohort &middot; <b>2023 bylaw</b> &middot; four modules</div>
+  <div class="band">
+    <h1>Undergraduate Portfolios</h1>
+    <div class="year">2026&ndash;2027 &nbsp;&middot;&nbsp; 2023 bylaw</div>
+  </div>
 
-  <div class="grid" id="grid"></div>
+  <main>
+    <div class="tblhead"><span>Module</span><span>Portfolio</span></div>
+    <ol class="rows" id="rows"></ol>
+  </main>
 
   <footer>
     <span class="made">Made by</span>
     <span class="credit">Youssef Waleed &amp; Mohamed Salah <span class="z">(zms58)</span></span>
+    <span class="wa-h">WhatsApp</span>
     <div class="wa">
       <a href="https://wa.me/201108307159" target="_blank" rel="noopener">Youssef <b>0110 830 7159</b></a>
       <a href="https://wa.me/201110343081" target="_blank" rel="noopener">Mohamed <b>0111 034 3081</b></a>
@@ -140,45 +149,26 @@ function readSummary(folder){
   return null;
 }
 
-const grid=document.getElementById('grid');
+const rows=document.getElementById('rows');
 const painted=[];
-MODULES.forEach((m)=>{
-  const card=document.createElement('a');card.className='card';card.href=m.folder+'/';
+MODULES.forEach((m,i)=>{
+  const li=document.createElement('li');li.className='row';
+  const ix=document.createElement('span');ix.className='ix';ix.textContent=String(i+1).padStart(2,'0');
+  const mid=document.createElement('span');
   const nm=document.createElement('span');nm.className='nm';nm.textContent=m.name;
   const mt=document.createElement('span');mt.className='mt';mt.textContent=m.phase+' \u00b7 '+m.sem;
   const ds=document.createElement('span');ds.className='ds';ds.textContent=m.desc;
-  const num=document.createElement('span');num.className='num none';
-  const b=document.createElement('b');b.textContent='\u2014';
-  const s=document.createElement('s');
-  num.append(b,s);
-  const lab=document.createElement('span');lab.className='lab';lab.textContent='not started';
-  const bar=document.createElement('span');bar.className='bar';
-  const fill=document.createElement('i');
-  bar.appendChild(fill);
-  const go=document.createElement('span');go.className='go';
-  go.append(document.createTextNode('Open'));
-  const ar=document.createElement('i');ar.textContent='\u2192';go.appendChild(ar);
-  card.append(nm,mt,ds,num,lab,bar,go);
-  grid.appendChild(card);
-  painted.push({folder:m.folder,b:b,s:s,num:num,lab:lab,fill:fill});
+  const st=document.createElement('span');st.className='st';
+  mid.append(nm,mt,ds,st);
+  const a=document.createElement('a');a.className='open';a.href=m.folder+'/';a.textContent='Open';
+  li.append(ix,mid,a);rows.appendChild(li);
+  painted.push({folder:m.folder,st:st});
 });
 
 function paint(){
   painted.forEach(function(it){
-    const sm=readSummary(it.folder);
-    if(sm){
-      it.b.textContent=String(sm.done);
-      it.s.textContent='/ '+sm.total;
-      it.num.className='num';
-      it.lab.textContent='filled';
-      it.fill.style.width=Math.round(100*sm.done/sm.total)+'%';
-    } else {
-      it.b.textContent='\u2014';
-      it.s.textContent='';
-      it.num.className='num none';
-      it.lab.textContent='not started';
-      it.fill.style.width='0%';
-    }
+    const s=readSummary(it.folder);
+    it.st.textContent = s ? (s.done+' of '+s.total+' filled') : 'Not started';
   });
 }
 paint();
