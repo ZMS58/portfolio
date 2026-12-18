@@ -985,7 +985,23 @@ window.addEventListener('load',init);init();
     return writePhotos(list).then(function(ok){ idbFailed=!ok; return ok },function(){ idbFailed=true; return false });
   }
   var pt=null;
-  function soonPhotos(){ clearTimeout(pt); pt=setTimeout(function(){ if(ready&&!hydrating) syncPhotos() },400) }
+  function soonPhotos(){ clearTimeout(pt); pt=setTimeout(function(){ if(ready&&!hydrating) syncPhotos().then(function(ok){ if(ok) syncPlacement() }) },400) }
+  /* keep the placement map inside the saved payload in step with the photo records, so a reload
+     never finds an old copy there */
+  function syncPlacement(){
+    if(idbFailed) return;
+    var raw=null,d=null;
+    try{ raw=localStorage.getItem(KEY) }catch(e){ raw=null }
+    if(raw){ try{ d=JSON.parse(raw) }catch(e){ d=null } }
+    if(!d||!Array.isArray(d.t)) return;
+    var ph={};
+    domPhotos().forEach(function(p){
+      var a=ph[p.ib]||(ph[p.ib]=[]);
+      a[p.ord]={l:p.l,t:p.t,w:p.w,h:p.h,z:p.z,n:p.n||0,m:p.m||0};
+    });
+    d.ph=ph;
+    try{ localStorage.setItem(KEY,JSON.stringify(d)) }catch(e){ }
+  }
   function watchPhotos(){
     if(!window.MutationObserver) return;
     var mo=new MutationObserver(function(muts){
@@ -1105,8 +1121,12 @@ window.addEventListener('load',init);init();
           var el=document.createElement('div');
           var nat=(q.n||p.n)?1:0;
           el.className='ph fit'+(nat?' nat':'');
-          var z=q.z||p.z||''; if(z) el.style.zIndex=z;
-          var l=q.l||p.l, tp=q.t||p.t, w=q.w||p.w, h=q.h||p.h;
+          /* the photo record is written from the page on every move and resize, so it holds the
+             freshest placement; the copy inside the saved payload is only a fallback for older
+             saves, otherwise a reload that skipped the unload save would snap back to the default */
+          var useLoc=(!p.m&&q.m);
+          var z=(useLoc?q.z:p.z)||p.z||q.z||''; if(z) el.style.zIndex=z;
+          var l=useLoc?(q.l||p.l):(p.l||q.l), tp=useLoc?(q.t||p.t):(p.t||q.t), w=useLoc?(q.w||p.w):(p.w||q.w), h=useLoc?(q.h||p.h):(p.h||q.h);
           if(l)el.style.left=l; if(tp)el.style.top=tp; if(w)el.style.width=w; if(h)el.style.height=h;
           if(q.m||p.m)el.setAttribute('data-manual','1');
           el.innerHTML=PH_HTML;
@@ -2598,6 +2618,16 @@ function applyRestore(o){
   if(!d){ return badFile('\u0627\u0644\u0645\u0644\u0641 \u062a\u0627\u0644\u0641.','\u0645\u0641\u064a\u0634 \u0625\u062c\u0627\u0628\u0627\u062a \u062c\u0648\u0651\u0627\u0647.') }
   var photos=(o.photosData||[]).filter(function(p){return p&&p.s});
   writePhotos(photos).then(function(ok){
+    if(ok&&photos.length){
+      /* the records just written carry the placement; make the payload say the same thing so the
+         reload does not fall back to an older copy of it */
+      var ph={};
+      photos.forEach(function(p){
+        var a=ph[p.ib]||(ph[p.ib]=[]);
+        a[p.ord]={l:p.l||'',t:p.t||'',w:p.w||'',h:p.h||'',z:p.z||'',n:p.n||0,m:p.m||0};
+      });
+      d.ph=ph;
+    }
     if(!ok&&photos.length){
       /* the browser refused IndexedDB: keep the photos inside the text payload instead */
       d.ph=d.ph||{};
