@@ -3,146 +3,129 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Zagazig Medical Student Portfolios 2026–2027</title><link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2213%22%20fill%3D%22%230d5c46%22%2F%3E%3Cpath%20d%3D%22M27%2011h10v16h16v10H37v16H27V37H11V27h16z%22%20fill%3D%22%23fff%22%2F%3E%3Ccircle%20cx%3D%2248%22%20cy%3D%2216%22%20r%3D%226%22%20fill%3D%22%237fd6b4%22%2F%3E%3C%2Fsvg%3E">
+<meta name="theme-color" content="#eceff5" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0a1220" media="(prefers-color-scheme: dark)">
+<title>Zagazig Medical Student Portfolios 2026–2027</title><link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2213%22%20fill%3D%22%2310294a%22%2F%3E%3Cpath%20d%3D%22M27%2011h10v16h16v10H37v16H27V37H11V27h16z%22%20fill%3D%22%23fff%22%2F%3E%3Ccircle%20cx%3D%2248%22%20cy%3D%2216%22%20r%3D%226%22%20fill%3D%22%23d8b268%22%2F%3E%3C%2Fsvg%3E">
 <style>
 :root{
-  --paper:#f4f0e8;
-  --ink:#16211c;
-  --mut:#5f6f68;
-  --rule:#d9d3c6;
-  --accent:#0d5c46;
-  --accent-ink:#ffffff;
-  --tint:#e7ede7;
+  color-scheme:light dark;
+  --page:#eceff5;
+  --sheet:#ffffff;
+  --band:#10294a;
+  --head:#10294a;
+  --ink:#16202e;
+  --mut:#5c6b80;
+  --gold:#a8823c;
+  --gold-text:#8f6b2d;
+  --rule:#d6dde8;
+  --tint:#f3f6fa;
+  --year-fg:#c9d6e8;
+  --btn-hover-bg:#10294a;
+  --btn-hover-fg:#ffffff;
+  --sheet-shadow:0 1px 0 rgba(16,41,74,.04);
   --serif:"Iowan Old Style",Georgia,"Times New Roman",serif;
-  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
   --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
 }
 @media (prefers-color-scheme:dark){
-  :root{--paper:#0e1513;--ink:#e9efe9;--mut:#94a59d;--rule:#26332e;--accent:#7fd6b4;--accent-ink:#08201a;--tint:#16241f}
+  :root{
+    --page:#0a1220;
+    --sheet:#101d2f;
+    --band:#152944;
+    --head:#e9eef7;
+    --ink:#e9eef7;
+    --mut:#9cb0c9;
+    --gold:#d8b268;
+    --gold-text:#d8b268;
+    --rule:#23344c;
+    --tint:#14243a;
+    --year-fg:#a8bdd8;
+    --btn-hover-bg:#d8b268;
+    --btn-hover-fg:#0b1523;
+    --sheet-shadow:0 1px 0 rgba(0,0,0,.4);
+  }
 }
 *{box-sizing:border-box}
-[hidden]{display:none!important}
 html{-webkit-text-size-adjust:100%}
-body{
-  margin:0;background:var(--paper);color:var(--ink);font-family:var(--sans);line-height:1.5;
-  padding:0 20px calc(26px + env(safe-area-inset-bottom));
-  -webkit-font-smoothing:antialiased;
-}
-.wrap{max-width:620px;margin:0 auto}
+body{margin:0;background:var(--page);color:var(--ink);font-family:var(--sans);line-height:1.5;padding:0 14px calc(22px + env(safe-area-inset-bottom))}
+.sheet{max-width:640px;margin:0 auto;background:var(--sheet);border:1px solid var(--rule);border-radius:4px;overflow:hidden;box-shadow:var(--sheet-shadow)}
 
-/* ---------- hero ---------- */
-.hero{padding-top:calc(18px + env(safe-area-inset-top))}
-.eyebrow{font:500 10.5px/1.4 var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--mut)}
-.hero h1{margin:12px 0 0;font-family:var(--serif);font-weight:600;font-size:34px;line-height:1.04;letter-spacing:-.022em}
-.hero h1 span{display:block}
-.hero h1 em{font-style:normal;color:var(--accent)}
-.hair{height:1px;background:var(--rule);margin:16px 0 0}
-.hero-meta{display:flex;justify-content:space-between;gap:12px;padding:9px 0 0;font:500 10.5px/1.4 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--mut)}
+/* crest */
+.crest{padding:calc(22px + env(safe-area-inset-top)) 18px 16px;text-align:center;border-bottom:3px double var(--gold)}
+.emblem{width:44px;height:44px;margin:0 auto 10px;border:1px solid var(--gold);border-radius:50%;display:grid;place-items:center;font:600 13px/1 var(--serif);letter-spacing:.08em;color:var(--gold)}
+.inst{font:600 11px/1.4 var(--sans);letter-spacing:.22em;text-transform:uppercase;color:var(--head)}
+.fac{font:400 10.5px/1.6 var(--sans);letter-spacing:.2em;text-transform:uppercase;color:var(--mut)}
 
-/* ---------- module index ---------- */
-.mods{margin-top:22px}
-.mods-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;padding-bottom:9px;border-bottom:1px solid var(--ink);font:500 10.5px/1.4 var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--mut)}
-.mods-head b{font-weight:500;color:var(--ink)}
-.list{list-style:none;margin:0;padding:0}
-.row{border-bottom:1px solid var(--rule)}
+/* title band */
+.band{background:var(--band);color:#fff;text-align:center;padding:22px 18px 20px;position:relative;border-bottom:1px solid rgba(216,178,104,.35)}
+.band::after{content:"";position:absolute;left:50%;bottom:0;width:64px;height:2px;margin-left:-32px;background:var(--gold)}
+.band h1{margin:0;font:600 27px/1.15 var(--serif);letter-spacing:-.01em;color:#fff}
+.band .year{margin-top:9px;font:500 10px/1.4 var(--sans);letter-spacing:.24em;text-transform:uppercase;color:var(--year-fg)}
+
+/* module table */
+main{padding:0 0 4px}
+.tblhead{display:flex;justify-content:space-between;gap:10px;padding:12px 18px 10px;background:var(--tint);border-bottom:1px solid var(--rule);font:600 9.5px/1.4 var(--sans);letter-spacing:.18em;text-transform:uppercase;color:var(--mut)}
+.rows{list-style:none;margin:0;padding:0}
+.row{display:grid;grid-template-columns:20px 1fr auto;gap:11px;align-items:center;padding:14px 18px;border-bottom:1px solid var(--rule)}
 .row:last-child{border-bottom:0}
-.rowlink{display:grid;grid-template-columns:30px 1fr;gap:10px;align-items:start;padding:12px 2px;text-decoration:none;color:inherit;border-radius:4px}
-.rowlink:active,.rowlink:focus-visible{background:var(--tint);outline:none}
-.idx{font:500 11px/1.6 var(--mono);letter-spacing:.06em;color:var(--mut);padding-top:7px}
-.name{display:block;font-family:var(--serif);font-size:24px;line-height:1.1;letter-spacing:-.01em}
-.meta{display:block;margin-top:6px;font:500 10.5px/1.4 var(--mono);letter-spacing:.13em;text-transform:uppercase;color:var(--accent)}
-.desc{display:block;margin-top:6px;font-size:13px;line-height:1.45;color:var(--mut);max-width:32ch}
-.foot{display:flex;align-items:center;gap:12px;margin-top:10px}
-.prog{display:flex;align-items:center;gap:9px;flex:1;min-width:0}
-.pbar{display:block;flex:1;position:relative;height:3px;background:var(--rule);border-radius:2px;overflow:hidden}
-.pbar i{position:absolute;top:0;bottom:0;left:0;background:var(--accent);border-radius:2px}
-.pnote{flex:none;font:500 10px/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--mut)}
-.pnote b{color:var(--accent);font-weight:500}
-.pnote.none{letter-spacing:.14em}
+.ix{font:600 11px/1.6 var(--serif);color:var(--gold-text);letter-spacing:.04em}
+.nm{font:600 19px/1.2 var(--serif);color:var(--head);display:block}
+.mt{display:block;margin-top:3px;font:500 9.5px/1.4 var(--sans);letter-spacing:.16em;text-transform:uppercase;color:var(--mut)}
+.ds{display:block;margin-top:4px;font-size:11.5px;line-height:1.45;color:var(--mut)}
+.st{display:block;margin-top:6px;font:500 9.5px/1.4 var(--sans);letter-spacing:.14em;text-transform:uppercase;color:var(--gold-text)}
+.open{display:inline-flex;align-items:center;gap:6px;padding:11px 13px;border:1.5px solid var(--gold-text);border-radius:3px;color:var(--gold-text);font:600 11px/1 var(--sans);letter-spacing:.12em;text-transform:uppercase;text-decoration:none;white-space:nowrap;background:transparent}
+.open:hover,.open:focus-visible{background:var(--btn-hover-bg);color:var(--btn-hover-fg);outline:none}
 
-/* the entry button */
-.open{
-  display:inline-flex;align-items:center;gap:7px;margin-left:auto;flex:none;
-  background:var(--accent);color:var(--accent-ink);
-  font:600 13px/1 var(--sans);letter-spacing:.01em;
-  padding:12px 15px;border-radius:999px;white-space:nowrap;
-  box-shadow:0 1px 0 rgba(0,0,0,.06);
-  transition:transform .16s,filter .16s;
-}
-.open svg{display:block;width:13px;height:13px;flex:none}
-.rowlink:hover .open{filter:brightness(1.08)}
-.rowlink:active .open{transform:scale(.97)}
-.rowlink:hover .name{color:var(--accent)}
-
-/* ---------- credit ---------- */
-footer{margin-top:22px;padding-top:14px;border-top:1px solid var(--ink);text-align:center}
-.made{display:block;font:500 9.5px/1.4 var(--mono);letter-spacing:.18em;text-transform:uppercase;color:var(--mut);margin-bottom:5px}
-.credit{display:block;font-family:var(--serif);font-size:16px;line-height:1.35;color:var(--ink)}
-.credit .zms{font:500 11px/1 var(--mono);letter-spacing:.04em;color:var(--accent);white-space:nowrap}
-.wa-label{display:block;margin-top:13px;font:500 9.5px/1.4 var(--mono);letter-spacing:.18em;text-transform:uppercase;color:var(--mut)}
-.contacts{display:flex;flex-direction:column;align-items:center;gap:7px;margin-top:7px}
-.contact{display:inline-flex;align-items:baseline;gap:7px;font:500 10.5px/1.4 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--mut);text-decoration:none;border-bottom:1px solid var(--rule);padding-bottom:3px}
-.contact b{font-weight:500;color:var(--ink);letter-spacing:.06em}
-.contact:hover,.contact:focus-visible{color:var(--accent);border-bottom-color:var(--accent);outline:none}
-
-@media (max-width:359px){
-  .pbar{display:none}
-  .open{padding:11px 13px;font-size:12.5px}
-}
-
-@media (min-width:720px){
-  body{padding:0 40px 44px}
-  .hero{padding-top:64px}
-  .hero h1{font-size:56px}
-  .mods{margin-top:42px}
-  .rowlink{grid-template-columns:38px 1fr;gap:14px;padding:19px 4px}
-  .name{font-size:30px}
-  .desc{font-size:14px}
-  .open{font-size:14px;padding:13px 18px}
-  footer{margin-top:34px}
-  .credit{font-size:17px}
-}
+/* footer */
+footer{border-top:3px double var(--gold);padding:16px 18px 20px;text-align:center;background:var(--sheet)}
+.made{font:500 9.5px/1.5 var(--sans);letter-spacing:.18em;text-transform:uppercase;color:var(--mut)}
+.credit{display:block;margin-top:4px;font:600 14px/1.35 var(--serif);color:var(--head)}
+.credit .z{font:500 10px/1 var(--sans);letter-spacing:.06em;color:var(--gold-text)}
+.wa-h{display:block;margin-top:14px;padding-top:12px;border-top:1px solid var(--rule);font:500 9px/1.4 var(--sans);letter-spacing:.2em;text-transform:uppercase;color:var(--mut)}
+.wa{display:flex;flex-direction:column;align-items:center;gap:5px;margin-top:8px}
+.wa a{display:inline-flex;align-items:baseline;gap:7px;padding-bottom:3px;border-bottom:1px solid var(--rule);font:500 11px/1.5 var(--sans);letter-spacing:.06em;color:var(--mut);text-decoration:none}
+.wa a b{font-weight:600;color:var(--head);letter-spacing:.02em}
+.wa a:hover{border-bottom-color:var(--gold)}
 </style>
 </head>
 <body>
-<div class="wrap">
-  <header class="hero">
-    <div class="eyebrow">Faculty of Medicine &middot; Zagazig University</div>
-    <h1><span>Undergraduate</span><em>Portfolios</em></h1>
-    <div class="hair"></div>
-    <div class="hero-meta"><span>2026&ndash;2027</span><span>2023 bylaw</span></div>
+<div class="sheet">
+  <header class="crest">
+    <div class="emblem">ZM</div>
+    <div class="inst">Zagazig University</div>
+    <div class="fac">Faculty of Medicine</div>
   </header>
 
+  <div class="band">
+    <h1>Undergraduate Portfolios</h1>
+    <div class="year">2026&ndash;2027 &nbsp;&middot;&nbsp; 2023 bylaw</div>
+  </div>
+
   <main>
-    <section class="mods">
-      <div class="mods-head"><span>Modules</span><b id="count">04</b></div>
-      <ol class="list" id="grid"></ol>
-    </section>
+    <div class="tblhead"><span>Module</span><span>Portfolio</span></div>
+    <ol class="rows" id="rows"></ol>
   </main>
 
   <footer>
     <span class="made">Made by</span>
-    <span class="credit">Youssef Waleed &amp; Mohamed Salah <span class="zms">(zms58)</span></span>
-    <span class="wa-label">WhatsApp</span>
-    <div class="contacts">
-      <a class="contact" href="https://wa.me/201108307159" target="_blank" rel="noopener">Youssef <b>0110 830 7159</b></a>
-      <a class="contact" href="https://wa.me/201110343081" target="_blank" rel="noopener">Mohamed <b>0111 034 3081</b></a>
+    <span class="credit">Youssef Waleed &amp; Mohamed Salah <span class="z">(zms58)</span></span>
+    <span class="wa-h">WhatsApp</span>
+    <div class="wa">
+      <a href="https://wa.me/201108307159" target="_blank" rel="noopener">Youssef <b>0110 830 7159</b></a>
+      <a href="https://wa.me/201110343081" target="_blank" rel="noopener">Mohamed <b>0111 034 3081</b></a>
     </div>
   </footer>
 </div>
 
 <script>
 /* ===== EDIT THIS LIST ONLY =====
-   folder : the folder name in your GitHub repo (contains index.html)
-   ready  : true = clickable row, false = greyed "Not now"        */
+   folder : the folder name in your GitHub repo (contains index.html) */
 const MODULES = [
-  { name:"cns", phase:"Phase I", sem:"Semester 3", desc:"Student portfolio for the CNS module.", folder:"cns", ready:true },
-  { name:"cns_IMP", phase:"Phase I", sem:"Semester 3", desc:"Student portfolio for the CNS module.", folder:"cns_IMP", ready:true },
-  { name:"msk", phase:"Phase I", sem:"Semester 1", desc:"Student portfolio for the Musculoskeletal & Integumentary System module.", folder:"msk", ready:true },
-  { name:"msk_IMP", phase:"Phase I", sem:"Semester 1", desc:"Student portfolio for the Musculoskeletal & Integumentary System module.", folder:"msk_IMP", ready:true }
+  { name:"cns", phase:"Phase I", sem:"Semester 3", desc:"Student portfolio for the CNS module.", folder:"cns" },
+  { name:"cns_IMP", phase:"Phase I", sem:"Semester 3", desc:"Student portfolio for the CNS module.", folder:"cns_IMP" },
+  { name:"msk", phase:"Phase I", sem:"Semester 1", desc:"Student portfolio for the Musculoskeletal & Integumentary System module.", folder:"msk" },
+  { name:"msk_IMP", phase:"Phase I", sem:"Semester 1", desc:"Student portfolio for the Musculoskeletal & Integumentary System module.", folder:"msk_IMP" }
 ];
 const SUM='zms_portfolio_summary:';
-
 /* a module page writes zms_portfolio_summary:<its pathname>; read the same key here */
 function summaryKeys(folder){
   const out=[];
@@ -160,65 +143,32 @@ function readSummary(folder){
     if(!raw) continue;
     try{
       const s=JSON.parse(raw), total=+s.total||0, done=+s.done||0;
-      if(total>0) return {done:Math.min(done,total),total:total,pct:Math.max(0,Math.min(100,Math.round(done*100/total)))};
+      if(total>0) return {done:Math.min(done,total),total:total};
     }catch(e){ }
   }
   return null;
 }
 
-const ARROW='<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 8h10M9 4.2 12.8 8 9 11.8" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-
-const grid=document.getElementById('grid');
-document.getElementById('count').textContent=String(MODULES.length).padStart(2,'0');
+const rows=document.getElementById('rows');
 const painted=[];
-
 MODULES.forEach((m,i)=>{
   const li=document.createElement('li');li.className='row';
-  const a=document.createElement(m.ready?'a':'div');
-  a.className='rowlink';
-  if(m.ready) a.href=m.folder+'/';
-
-  const idx=document.createElement('span');idx.className='idx';idx.textContent=String(i+1).padStart(2,'0');
-  const body=document.createElement('span');body.className='body';
-  const name=document.createElement('span');name.className='name';name.textContent=m.name;
-  const meta=document.createElement('span');meta.className='meta';meta.textContent=m.phase+' \u00b7 '+m.sem;
-  const desc=document.createElement('span');desc.className='desc';desc.textContent=m.desc;
-  const foot=document.createElement('span');foot.className='foot';
-  const prog=document.createElement('span');prog.className='prog';prog.hidden=true;
-
-  const btn=document.createElement('span');btn.className='open';
-  btn.innerHTML=(m.ready?'Open ':'Not now ')+ARROW;
-
-  foot.append(prog,btn);
-  body.append(name,meta,desc,foot);
-
-  a.append(idx,body);li.appendChild(a);grid.appendChild(li);
-  painted.push({m:m,prog:prog,ready:m.ready});
+  const ix=document.createElement('span');ix.className='ix';ix.textContent=String(i+1).padStart(2,'0');
+  const mid=document.createElement('span');
+  const nm=document.createElement('span');nm.className='nm';nm.textContent=m.name;
+  const mt=document.createElement('span');mt.className='mt';mt.textContent=m.phase+' \u00b7 '+m.sem;
+  const ds=document.createElement('span');ds.className='ds';ds.textContent=m.desc;
+  const st=document.createElement('span');st.className='st';
+  mid.append(nm,mt,ds,st);
+  const a=document.createElement('a');a.className='open';a.href=m.folder+'/';a.textContent='Open';
+  li.append(ix,mid,a);rows.appendChild(li);
+  painted.push({folder:m.folder,st:st});
 });
 
 function paint(){
   painted.forEach(function(it){
-    const s=it.ready?readSummary(it.m.folder):null;
-    it.prog.textContent='';
-    if(!s){
-      it.prog.hidden=false;
-      const none=document.createElement('span');none.className='pnote none';none.textContent='Not started';
-      it.prog.appendChild(none);
-      return;
-    }
-    it.prog.hidden=false;
-    const bar=document.createElement('span');bar.className='pbar';
-    bar.setAttribute('role','progressbar');
-    bar.setAttribute('aria-valuenow',String(s.pct));
-    bar.setAttribute('aria-valuemin','0');
-    bar.setAttribute('aria-valuemax','100');
-    bar.setAttribute('aria-label','Progress on this module portfolio');
-    const fill=document.createElement('i');fill.style.width=s.pct+'%';
-    bar.appendChild(fill);
-    const note=document.createElement('span');note.className='pnote';
-    const b=document.createElement('b');b.textContent=s.done+' / '+s.total;
-    note.append(b,document.createTextNode(' filled'));
-    it.prog.append(bar,note);
+    const s=readSummary(it.folder);
+    it.st.textContent = s ? (s.done+' of '+s.total+' filled') : 'Not started';
   });
 }
 paint();
@@ -227,5 +177,6 @@ window.addEventListener('focus',paint);
 document.addEventListener('visibilitychange',function(){ if(document.visibilityState==='visible') paint() });
 window.addEventListener('storage',function(e){ if(!e.key||e.key.indexOf(SUM)===0) paint() });
 </script>
-<script data-goatcounter="https://zms58.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script></body>
+<script data-goatcounter="https://zms58.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</body>
 </html>
