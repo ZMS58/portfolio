@@ -1939,6 +1939,89 @@ if(location.hash==='#form')setTimeout(openForm,220);
   #fmBody .fmbig{background:var(--hx-gold);border-color:var(--hx-gold);color:#131313}
   #fmPick .fmpitem.on .n{color:#131313}
 }
+
+/* ===== fill mode: the photo block, the section labels and the pickers, in the same look ===== */
+@media screen{
+  /* ---- the photo block under a section's fields ---- */
+  #fmBody .fmphotos{margin-top:14px;padding-top:12px;border-top:1px solid var(--hx-rule)}
+  #fmBody .fmphotos .fmlb{gap:8px;margin-bottom:10px}
+  #fmBody .fmphotos .fmlt{font:600 10px/1 var(--hx-sans);letter-spacing:.16em;text-transform:uppercase;color:var(--hx-mut)}
+  #fmBody .fmphotos .fmcnt{font:500 11px/1.2 var(--hx-sans);letter-spacing:.02em;color:var(--hx-mut)}
+  #fmBody .fmthumbs{gap:10px;margin:0 0 12px}
+  #fmBody .fmthumb{width:78px;height:78px;border:1px solid var(--hx-rule);border-radius:3px;
+    background:var(--hx-tint);overflow:hidden}
+  #fmBody .fmthumb button{top:0;right:0;width:24px;height:24px;border-radius:0 0 0 3px;
+    background:var(--hx-band);color:var(--hx-onband);font:600 12px/24px var(--hx-sans);opacity:.94}
+  #fmBody .fmthumb button:hover{background:var(--hx-gold);color:#10294a}
+  #fmBody .fmadd{min-height:46px;background:transparent;border:1px dashed rgba(168,130,60,.6);border-radius:3px;
+    color:var(--hx-goldtext);font:600 10.5px/1 var(--hx-sans);letter-spacing:.16em;text-transform:uppercase}
+  #fmBody .fmadd:hover{background:rgba(168,130,60,.08)}
+  #fmBody .fmadj{margin-top:2px;padding:10px 0 3px;background:none;border:0;
+    border-bottom:1px solid transparent;color:var(--hx-mut);font:500 11.5px/1.3 var(--hx-sans);
+    text-decoration:none;text-align:left}
+  #fmBody .fmadj:hover{color:var(--hx-goldtext);border-bottom-color:var(--hx-gold)}
+
+  /* ---- the small heading that opens a group of questions ---- */
+  #fmBody .fmshd{margin:2px 0 10px;color:var(--hx-goldtext);
+    font:600 10px/1.45 var(--hx-sans);letter-spacing:.14em;text-transform:uppercase}
+  #fmBody .fmsnote{margin:0 0 12px;padding:10px 12px;background:var(--hx-tint);
+    border-left:2px solid var(--hx-gold);border-radius:0 3px 3px 0;color:var(--hx-mut);
+    font:500 12.5px/1.5 var(--hx-sans)}
+  #fmBody .fms>h2,#fmBody .fms>h2 .ar{color:var(--hx-head)}
+  #fmBody .fmTopics{color:var(--hx-mut)}
+  #fmBody .fmTopics summary{color:var(--hx-goldtext);
+    font:600 10.5px/1.3 var(--hx-sans);letter-spacing:.12em;text-transform:uppercase}
+  #fmBody .fmTopics ul,#fmBody .fmTopics li{color:var(--hx-ink)}
+  #fmBody .tg,#fmBody .tg div,#fmBody .tg ul{color:var(--hx-ink)}
+  #fmBody .tg li{color:var(--hx-mut)}
+
+  /* ---- the section picker ---- */
+  #fmPick .fmpsheet{background:var(--hx-sheet);border-radius:6px 6px 0 0;
+    box-shadow:0 -8px 30px rgba(0,0,0,.35)}
+  #fmPick .fmpgrab,#fmMenu .fmpgrab{background:var(--hx-rule)}
+  #fmPick .fmphead{border-bottom:1px solid var(--hx-rule)}
+  #fmPick .fmpx,#fmMenu .fmpx{background:var(--hx-tint);color:var(--hx-head);
+    border:1px solid var(--hx-rule);border-radius:3px}
+  #fmPick .fmpt b{color:var(--hx-head);font-family:var(--hx-serif);font-weight:600}
+  #fmPick .fmpt span{color:var(--hx-mut)}
+  #fmPick .fmpitem{color:var(--hx-ink);border-radius:3px}
+  #fmPick .fmpitem.on{background:var(--hx-tint);box-shadow:inset 2px 0 0 var(--hx-gold)}
+  #fmPick .fmpitem .nm em{color:var(--hx-mut)}
+  #fmPick .fmpitem .n{color:var(--hx-goldtext);background:transparent;
+    border:1px solid var(--hx-rule);border-radius:2px;font:600 10px/1 var(--hx-sans)}
+  #fmPick .fmpitem.done .n{color:var(--hx-goldtext);border-color:rgba(168,130,60,.55);background:transparent}
+  #fmPick .fmpitem.on .n{color:#10294a;background:var(--hx-gold);border-color:var(--hx-gold)}
+
+  /* ---- the Save and Backup menus ---- */
+  #fmMenu .fmmsheet{background:var(--hx-sheet);border-radius:6px 6px 0 0}
+  #fmMenu .fmmitem{color:var(--hx-ink)}
+  #fmMenu .fmmitem:active{background:var(--hx-tint)}
+  #fmMenu .fmmitem .ic{background:var(--hx-tint);color:var(--hx-goldtext);
+    border:1px solid var(--hx-rule);border-radius:3px}
+  #fmMenu .fmmitem .tx b{color:var(--hx-head)}
+  #fmMenu .fmmitem .tx em{color:var(--hx-mut)}
+  #fmMenu .fmmfoot button{background:transparent;border:1px solid rgba(168,130,60,.55);
+    border-radius:3px;color:var(--hx-goldtext);font:600 10.5px/1 var(--hx-sans);
+    letter-spacing:.12em;text-transform:uppercase;padding:14px}
+  #fmMenu .fmmfoot button.pri{background:var(--hx-gold);border-color:var(--hx-gold);color:#10294a}
+
+  /* ---- the small controls that sat on the old palette ---- */
+  #fmBody .fmbig{border-color:var(--hx-gold)}
+  #fmBody .fmbig.ghost{border-color:rgba(168,130,60,.55)}
+  #fmTop.on{background:var(--hx-gold);border-color:var(--hx-gold);color:#10294a}
+  #fmHead .fmsub{color:var(--hx-onband-mut)}
+  #fmHead #fmSave{color:var(--hx-gold)}
+  #fmHead #fmCount{color:var(--hx-onband-mut)}
+
+  @media (prefers-color-scheme:dark){
+    #fmBody .fmadd{border-color:rgba(216,178,104,.6)}
+    #fmBody .fmadd:hover{background:rgba(216,178,104,.1)}
+    #fmBody .fmthumb button{background:var(--hx-gold);color:#131313}
+    #fmBody .fmthumb button:hover{background:#e5c98d}
+    #fmPick .fmpitem.on .n,#fmMenu .fmmfoot button.pri,#fmTop.on,
+    #fmBody .fmthumb button:hover{color:#131313}
+  }
+}
 </style>
 <script id="fillmode-v2">
 (function(){
