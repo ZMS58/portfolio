@@ -881,7 +881,7 @@ window.addEventListener('load',init);init();
       var arr=[];
       $all('.ph',ib).forEach(function(ph){
         var img=ph.querySelector('img');
-        arr.push({s:img?img.src:'',l:ph.style.left||'',t:ph.style.top||'',w:ph.style.width||'',h:ph.style.height||'',z:ph.style.zIndex||'',n:ph.classList.contains('nat')?1:0,m:ph.hasAttribute('data-manual')?1:0});
+        arr.push({s:img?img.src:'',l:ph.style.left||'',t:ph.style.top||'',w:ph.style.width||'',h:ph.style.height||'',z:ph.style.zIndex||'',f:ph.classList.contains('fit')?1:0,n:ph.classList.contains('nat')?1:0,m:ph.hasAttribute('data-manual')?1:0});
       });
       d.ph[idx]=arr;
     });
@@ -891,7 +891,7 @@ window.addEventListener('load',init);init();
   function strip(d){
     var o={v:2,t:d.t,a:d.a,c:d.c,ph:{}};
     Object.keys(d.ph).forEach(function(k){
-      o.ph[k]=d.ph[k].map(function(p){return {l:p.l,t:p.t,w:p.w,h:p.h,z:p.z,n:p.n||0,m:p.m||0}});
+      o.ph[k]=d.ph[k].map(function(p){var x={l:p.l,t:p.t,w:p.w,h:p.h,z:p.z,m:p.m||0};if(typeof p.f!=='undefined')x.f=p.f;if(typeof p.n!=='undefined')x.n=p.n;return x});
     });
     return o;
   }
@@ -900,7 +900,7 @@ window.addEventListener('load',init);init();
     ibs().forEach(function(ib,i){
       $all('.ph',ib).forEach(function(ph,j){
         var img=ph.querySelector('img');
-        out.push({ib:i,ord:j,s:img?img.src:'',l:ph.style.left||'',t:ph.style.top||'',w:ph.style.width||'',h:ph.style.height||'',z:ph.style.zIndex||'',n:ph.classList.contains('nat')?1:0,m:ph.hasAttribute('data-manual')?1:0});
+        out.push({ib:i,ord:j,s:img?img.src:'',l:ph.style.left||'',t:ph.style.top||'',w:ph.style.width||'',h:ph.style.height||'',z:ph.style.zIndex||'',f:ph.classList.contains('fit')?1:0,n:ph.classList.contains('nat')?1:0,m:ph.hasAttribute('data-manual')?1:0});
       });
     });
     return out;
@@ -912,7 +912,7 @@ window.addEventListener('load',init);init();
     return h;
   }
   function sig(list){
-    return list.map(function(p){return p.ib+'/'+p.ord+'/'+p.s.length+'/'+hash(p.s)+'/'+p.l+'/'+p.t+'/'+p.w+'/'+p.h+'/'+p.z}).join(';');
+    return list.map(function(p){return p.ib+'/'+p.ord+'/'+p.s.length+'/'+hash(p.s)+'/'+p.l+'/'+p.t+'/'+p.w+'/'+p.h+'/'+p.z+'/'+p.f+'/'+p.n+'/'+p.m}).join(';');
   }
   /* ---------- IndexedDB: one store, indexed by the portfolio key ---------- */
   var dbP=null;
@@ -945,7 +945,10 @@ window.addEventListener('load',init);init();
         var tx,os,idx;
         try{ tx=db.transaction(DB_STORE,'readwrite'); os=tx.objectStore(DB_STORE); idx=os.index(DB_INDEX) }catch(e){ return res(false) }
         var recs=list.filter(function(p){return !!p.s}).map(function(p){
-          return {id:KEY+'|'+p.ib+'|'+p.ord,k:KEY,ib:p.ib,ord:p.ord,s:p.s,l:p.l,t:p.t,w:p.w,h:p.h,z:p.z,n:p.n||0,m:p.m||0};
+          var r={id:KEY+'|'+p.ib+'|'+p.ord,k:KEY,ib:p.ib,ord:p.ord,s:p.s,l:p.l,t:p.t,w:p.w,h:p.h,z:p.z,m:p.m||0};
+          if(typeof p.f!=='undefined')r.f=p.f;
+          if(typeof p.n!=='undefined')r.n=p.n;
+          return r;
         });
         var seen={}; recs.forEach(function(r){seen[r.id]=1});
         try{
@@ -1014,7 +1017,7 @@ window.addEventListener('load',init);init();
     var ph={};
     domPhotos().forEach(function(p){
       var a=ph[p.ib]||(ph[p.ib]=[]);
-      a[p.ord]={l:p.l,t:p.t,w:p.w,h:p.h,z:p.z,n:p.n||0,m:p.m||0};
+      a[p.ord]={l:p.l,t:p.t,w:p.w,h:p.h,z:p.z,f:p.f,n:p.n,m:p.m||0};
     });
     d.ph=ph;
     try{ localStorage.setItem(KEY,JSON.stringify(d)) }catch(e){ }
@@ -1109,7 +1112,7 @@ window.addEventListener('load',init);init();
     var inline=[];
     ibs().forEach(function(ib,idx){
       ((d.ph&&d.ph[idx])||[]).forEach(function(p,j){
-        if(p.s) inline.push({ib:idx,ord:j,s:p.s,l:p.l,t:p.t,w:p.w,h:p.h,z:p.z});
+        if(p.s) inline.push({ib:idx,ord:j,s:p.s,l:p.l,t:p.t,w:p.w,h:p.h,z:p.z,f:p.f,n:p.n,m:p.m});
       });
     });
     hydrating=true;
@@ -1136,12 +1139,16 @@ window.addEventListener('load',init);init();
           if(!p.s) return;
           var q=place[j]||{};
           var el=document.createElement('div');
-          var nat=(q.n||p.n)?1:0;
-          el.className='ph fit'+(nat?' nat':'');
+          var useLoc=(!p.m&&q.m);
+          var state=useLoc?q:p;
+          var natFlag=typeof state.n!=='undefined'?state.n:(typeof q.n!=='undefined'?q.n:p.n);
+          var fitFlag=typeof state.f!=='undefined'?state.f:(typeof q.f!=='undefined'?q.f:p.f);
+          var nat=natFlag?1:0;
+          var fit=typeof fitFlag!=='undefined'?(fitFlag?1:0):(typeof natFlag==='undefined'||!state.m?1:(nat?1:0));
+          el.className='ph'+(fit?' fit':'')+(nat?' nat':'');
           /* the photo record is written from the page on every move and resize, so it holds the
              freshest placement; the copy inside the saved payload is only a fallback for older
              saves, otherwise a reload that skipped the unload save would snap back to the default */
-          var useLoc=(!p.m&&q.m);
           var z=(useLoc?q.z:p.z)||p.z||q.z||''; if(z) el.style.zIndex=z;
           var l=useLoc?(q.l||p.l):(p.l||q.l), tp=useLoc?(q.t||p.t):(p.t||q.t), w=useLoc?(q.w||p.w):(p.w||q.w), h=useLoc?(q.h||p.h):(p.h||q.h);
           if(l)el.style.left=l; if(tp)el.style.top=tp; if(w)el.style.width=w; if(h)el.style.height=h;
@@ -2642,7 +2649,10 @@ function applyRestore(o){
       var ph={};
       photos.forEach(function(p){
         var a=ph[p.ib]||(ph[p.ib]=[]);
-        a[p.ord]={l:p.l||'',t:p.t||'',w:p.w||'',h:p.h||'',z:p.z||'',n:p.n||0,m:p.m||0};
+        var item={l:p.l||'',t:p.t||'',w:p.w||'',h:p.h||'',z:p.z||'',m:p.m||0};
+        if(typeof p.f!=='undefined')item.f=p.f;
+        if(typeof p.n!=='undefined')item.n=p.n;
+        a[p.ord]=item;
       });
       d.ph=ph;
     }
