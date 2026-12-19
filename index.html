@@ -178,5 +178,29 @@ document.addEventListener('visibilitychange',function(){ if(document.visibilityS
 window.addEventListener('storage',function(e){ if(!e.key||e.key.indexOf(SUM)===0) paint() });
 </script>
 <script data-goatcounter="https://zms58.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+<script>
+(function () {
+  var markerKey = 'zms58_unique_visitor_v1';
+  try {
+    if (localStorage.getItem(markerKey)) return;
+    var marker = (window.crypto && window.crypto.randomUUID)
+      ? window.crypto.randomUUID()
+      : Math.random().toString(36).slice(2) + Date.now().toString(36);
+    localStorage.setItem(markerKey, marker);
+  } catch (e) {
+    return;
+  }
+
+  var attempts = 0;
+  var timer = setInterval(function () {
+    if (window.goatcounter && typeof window.goatcounter.count === 'function') {
+      clearInterval(timer);
+      window.goatcounter.count({ path: '/visitor' });
+    } else if (++attempts >= 100) {
+      clearInterval(timer);
+    }
+  }, 100);
+})();
+</script>
 </body>
 </html>
