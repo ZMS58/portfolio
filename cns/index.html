@@ -2913,8 +2913,8 @@ var BUCKET='pf-codes';
 var CODEKEY='zms_pf_code:'+location.pathname;
 var LKEY='zms_portfolio_v1:'+location.pathname;
 var SUMKEY='zms_portfolio_summary:'+location.pathname;
+var RESTKEY='zms_pf_restored';
 var DB_NAME='zms_portfolio_photos', DB_STORE='photos', DB_INDEX='k';
-var DONEKEY='zms_code_restore_done';
 var ABC='23456789ABCDEFGHJKLMNPQRSTUVWXYZ';   /* no 0/O/1/I */
 var MAXPHOTOS=12;                              /* hard cap per code */
 var MAXEDGE=1400, QUALITY=0.72;
@@ -2924,19 +2924,19 @@ var MAXBYTES=4000000;                          /* refuse to upload more than thi
 function mk(tag,cls,text){ var d=document.createElement(tag); if(cls)d.className=cls; if(text!=null)d.textContent=text; return d }
 function clean(t){ return String(t==null?'':t).replace(/[\u064B-\u0652\u0640]/g,'').replace(/\s+/g,' ').trim() }
 function normCode(t){ return String(t==null?'':t).toUpperCase().replace(/[^2-9A-Z]/g,'').replace(/[01IO]/g,'').slice(0,6) }
-function fmtKB(b){ return Math.round((b||0)/1024)+' KB' }
+function fmtKB(b){ return Math.max(1,Math.round((b||0)/1024))+' KB' }
 function newCode(){
-  var out='', buf=new Uint8Array(6);
-  if(window.crypto&&crypto.getRandomValues){ crypto.getRandomValues(buf) } else { for(var j=0;j<6;j++) buf[j]=Math.floor(Math.random()*256) }
-  for(var i=0;i<6;i++) out+=ABC.charAt(buf[i]%ABC.length);
+  var out='', buf=new Uint8Array(6), i;
+  if(window.crypto&&crypto.getRandomValues){ crypto.getRandomValues(buf) } else { for(i=0;i<6;i++) buf[i]=Math.floor(Math.random()*256) }
+  for(i=0;i<6;i++) out+=ABC.charAt(buf[i]%ABC.length);
   return out;
 }
 function getCode(){ try{ return localStorage.getItem(CODEKEY)||'' }catch(e){ return '' } }
 function setCode(c){ try{ localStorage.setItem(CODEKEY,c) }catch(e){} }
 function clearCode(){ try{ localStorage.removeItem(CODEKEY) }catch(e){} }
 function headers(code,extra){
-  var h={'apikey':CFG.key,'Authorization':'Bearer '+CFG.key,'x-pf-code':code};
-  if(extra) for(var k in extra) h[k]=extra[k];
+  var h={'apikey':CFG.key,'Authorization':'Bearer '+CFG.key,'x-pf-code':code}, k;
+  if(extra) for(k in extra) h[k]=extra[k];
   return h;
 }
 function objUrl(code,name){ return BASE+'/storage/v1/object/'+BUCKET+'/'+code+'/'+name }
@@ -2945,14 +2945,17 @@ function rpc(fn,body){
     method:'POST',
     headers:{'apikey':CFG.key,'Authorization':'Bearer '+CFG.key,'Content-Type':'application/json'},
     body:JSON.stringify(body||{})
-  }).then(function(r){ return r.ok ? r.json().catch(function(){ return null }) : Promise.reject(new Error('rpc '+fn+' '+r.status)) });
+  }).then(function(r){
+    if(!r.ok) return r.text().then(function(t){ throw new Error('rpc '+fn+' '+r.status+' '+String(t).slice(0,100)) });
+    return r.text().then(function(t){ try{ return JSON.parse(t) }catch(e){ return null } });
+  });
 }
 
 /* ---------- what is on the page ---------- */
 function domPhotos(){
-  var out=[], ibs=Array.prototype.slice.call(document.querySelectorAll('main .ib'));
-  ibs.forEach(function(ib,i){
-    Array.prototype.slice.call(ib.querySelectorAll('.ph')).forEach(function(ph,j){
+  var out=[];
+  Array.prototype.forEach.call(document.querySelectorAll('main .ib'),function(ib,i){
+    Array.prototype.forEach.call(ib.querySelectorAll('.ph'),function(ph,j){
       var img=ph.querySelector('img');
       if(!img||!img.src) return;
       out.push({
@@ -2966,10 +2969,9 @@ function domPhotos(){
   return out;
 }
 function answers(){
-  var t=[], a=[];
+  var t=[], a=[], cb=document.getElementById('cB'), ci=document.getElementById('cI'), c={};
   Array.prototype.forEach.call(document.querySelectorAll('main input[type=text],main textarea.tw'),function(i){ t.push(i.value) });
   Array.prototype.forEach.call(document.querySelectorAll('main textarea:not(.tw)'),function(x){ a.push(x.value) });
-  var cb=document.getElementById('cB'), ci=document.getElementById('cI'), c={};
   if(cb)c.b=cb.value; if(ci)c.i=ci.value;
   return {t:t,a:a,c:c};
 }
@@ -3007,7 +3009,7 @@ function moduleId(){
 function compress(p){
   return new Promise(function(res){
     var img=p.img, w=img.naturalWidth||img.width||0, h=img.naturalHeight||img.height||0;
-    if(!w||!h){ return res(null) }
+    if(!w||!h) return res(null);
     var scale=Math.min(1,MAXEDGE/Math.max(w,h));
     var cw=Math.max(1,Math.round(w*scale)), ch=Math.max(1,Math.round(h*scale));
     var c=document.createElement('canvas'); c.width=cw; c.height=ch;
@@ -3023,7 +3025,7 @@ function compress(p){
   });
 }
 
-/* ---------- upload / download ---------- */
+/* ---------- storage ---------- */
 function uploadOne(code,name,blob){
   return fetch(objUrl(code,name),{
     method:'POST',
@@ -3102,8 +3104,8 @@ function writePhotos(list){
   },function(){ return false });
 }
 
-/* ---------- the panel ---------- */
-var CSS='#pfCodeBtn,#fmCodeTop{cursor:pointer}'
+/* ---------- styles ---------- */
+var CSS='#pfCvBtn,#fmCodeTop{cursor:pointer}'
 +'#pfCv{position:fixed;inset:0;z-index:2147483000;display:none;background:rgba(8,12,20,.55);direction:rtl}'
 +'#pfCv.on{display:block}'
 +'#pfCvBox{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(92vw,420px);max-height:88vh;overflow:auto;background:#fff;color:#16202e;border-radius:14px;padding:18px 18px 14px;box-shadow:0 18px 60px rgba(0,0,0,.35);font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif}'
@@ -3121,32 +3123,38 @@ var CSS='#pfCodeBtn,#fmCodeTop{cursor:pointer}'
 +'#pfCvMsg.err{color:#b42318}'
 +'#pfCvMsg.ok{color:#0a7a3d}'
 +'#pfCvHr{border:0;border-top:1px solid #d6dde8;margin:12px 0}'
-+'@media (prefers-color-scheme:dark){#pfCvHr{border-top-color:#343431}}';
++'@media (prefers-color-scheme:dark){#pfCvHr{border-top-color:#343431}}'
++'#pfCvToast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:2147483001;width:min(92vw,420px);background:#fff;color:#16202e;border-radius:14px;padding:14px;box-shadow:0 12px 40px rgba(0,0,0,.35);direction:rtl;font:14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif}'
++'@media (prefers-color-scheme:dark){#pfCvToast{background:#1e1e1e;color:#f4f4f2}}'
++'#pfCvToast b{display:block;margin-bottom:8px;font-size:15px}'
++'#pfCvToast .row{display:flex;gap:8px}'
++'#pfCvToast button{flex:1;font:600 13px/1 inherit;padding:11px 10px;border-radius:10px;border:1px solid #c9d0da;background:transparent;color:inherit;cursor:pointer}'
++'#pfCvToast button.pri{background:#10294a;color:#fff;border-color:#10294a}'
++'@media (prefers-color-scheme:dark){#pfCvToast button.pri{background:#d8b268;color:#131313;border-color:#d8b268}}';
 
 function injectCss(){ if(document.getElementById('pfCvCss')) return; var s=document.createElement('style'); s.id='pfCvCss'; s.textContent=CSS; document.head.appendChild(s) }
 
-var box=null, codeEl=null, msgEl=null, inputEl=null, bodyEl=null;
+/* ---------- panel ---------- */
+var box=null, bodyEl=null, msgEl=null, inputEl=null;
 function panel(){
   if(box) return box;
   injectCss();
   var wrap=mk('div'); wrap.id='pfCv';
   var b=mk('div'); b.id='pfCvBox';
-  var h=mk('h3',null,'كود الحفظ');
-  var p=mk('p',null,'خد كود من هنا، وافتح بيه شغلك — بالإجابات والصور — على أي جهاز تاني.');
-  bodyEl=mk('div');
-  msgEl=mk('div'); msgEl.id='pfCvMsg';
-  b.appendChild(h); b.appendChild(p); b.appendChild(bodyEl);
-  var hr=mk('hr'); hr.id='pfCvHr';
-  b.appendChild(hr);
-  var inTitle=mk('p',null,'عندك كود؟ اكتبه هنا:');
-  inputEl=mk('input'); inputEl.id='pfCvIn'; inputEl.type='text'; inputEl.inputMode='text';
-  inputEl.autocomplete='off'; inputEl.spellcheck=false; inputEl.maxLength=10; inputEl.placeholder='ABC123';
+  b.appendChild(mk('h3',null,'كود الحفظ'));
+  b.appendChild(mk('p',null,'خد كود من هنا، وافتح بيه شغلك — بالإجابات والصور — على أي جهاز تاني.'));
+  bodyEl=mk('div'); b.appendChild(bodyEl);
+  var hr=mk('hr'); hr.id='pfCvHr'; b.appendChild(hr);
+  b.appendChild(mk('p',null,'عندك كود؟ اكتبه هنا:'));
+  inputEl=mk('input'); inputEl.id='pfCvIn'; inputEl.type='text';
+  inputEl.autocomplete='off'; inputEl.spellcheck=false; inputEl.maxLength=10; inputEl.placeholder='ABC234';
+  inputEl.addEventListener('input',function(){ var v=normCode(inputEl.value); if(v!==inputEl.value) inputEl.value=v });
+  b.appendChild(inputEl);
   var rBtn=mk('button','pri','استرجع من الكود');
   rBtn.addEventListener('click',function(){ doRestore(inputEl.value,rBtn) });
-  inputEl.addEventListener('input',function(){ var v=normCode(inputEl.value); if(v!==inputEl.value) inputEl.value=v });
   inputEl.addEventListener('keydown',function(e){ if(e.key==='Enter'){ e.preventDefault(); doRestore(inputEl.value,rBtn) } });
-  b.appendChild(inTitle); b.appendChild(inputEl); b.appendChild(rBtn);
-  b.appendChild(msgEl);
+  b.appendChild(rBtn);
+  msgEl=mk('div'); msgEl.id='pfCvMsg'; b.appendChild(msgEl);
   var close=mk('button','gh','قفل');
   close.addEventListener('click',hide);
   b.appendChild(close);
@@ -3156,7 +3164,7 @@ function panel(){
   box=wrap;
   return wrap;
 }
-function show(){ var w=panel(); paint(); w.classList.add('on') }
+function show(){ var w=panel(); paint(); say(''); w.classList.add('on') }
 function hide(){ if(box) box.classList.remove('on') }
 function say(t,kind){ if(!msgEl) return; msgEl.textContent=t||''; msgEl.className=kind||'' }
 
@@ -3166,14 +3174,14 @@ function paint(){
   var code=getCode();
   if(code){
     bodyEl.appendChild(mk('p',null,'الكود بتاعك على الجهاز ده:'));
-    codeEl=mk('div',null,code); codeEl.id='pfCvCode'; bodyEl.appendChild(codeEl);
+    bodyEl.appendChild(mk('div',null,code)).id='pfCvCode';
     var bs=mk('button','pri','احفظ التعديلات على الكود');
     bs.addEventListener('click',function(){ doSave(code,bs) });
-    var bd=mk('button','gh','امسح الكود من السيرفر');
-    bd.addEventListener('click',function(){ doDelete(code,bd) });
     var bn=mk('button','gh','كود جديد');
     bn.addEventListener('click',function(){ doSave('',bn) });
-    bodyEl.appendChild(bs); bodyEl.appendChild(bd); bodyEl.appendChild(bn);
+    var bd=mk('button','gh','امسح الكود من السيرفر');
+    bd.addEventListener('click',function(){ askDelete(code,bd) });
+    bodyEl.appendChild(bs); bodyEl.appendChild(bn); bodyEl.appendChild(bd);
   }else{
     bodyEl.appendChild(mk('p',null,'لسه مفيش كود على الجهاز ده. اعمل واحد وهاتلاقي شغلك على أي جهاز.'));
     var bc=mk('button','pri','اعمل كود');
@@ -3186,11 +3194,15 @@ function paint(){
 function doSave(existing,btn){
   var all=domPhotos();
   if(all.length>MAXPHOTOS){ say('أقصى عدد صور في الكود '+MAXPHOTOS+' صورة. عندك '+all.length+'.','err'); return }
-  var code=existing||newCode();
-  var own=!!existing;
+  var code=existing||newCode(), own=!!existing, tries=0;
+  var packed=[], total=0, i=0;
   if(btn){ btn.disabled=true; btn.textContent='بيجهز الصور…' }
   say('بنجهز الصور…');
-  var packed=[], total=0, i=0;
+
+  function nameFor(idx){ return 'p'+(idx+1)+'.jpg' }
+  function claim(c){
+    return rpc('pf_claim',{p_code:c,p_module:moduleId(),p_name:(cover()['student name']||''),p_files:packed.length,p_bytes:total,p_own:own});
+  }
   function nextPhoto(){
     if(i>=all.length) return upload();
     var p=all[i];
@@ -3202,78 +3214,81 @@ function doSave(existing,btn){
     },function(){ i++; nextPhoto() });
   }
   function upload(){
-    if(total>MAXBYTES){ if(btn){btn.disabled=false;btn.textContent='اعمل كود'} say('الصور كبيرة أوي ('+fmtKB(total)+'). شيل صورة أو اتنين وجرب تاني.','err'); return }
+    if(total>MAXBYTES){
+      if(btn){ btn.disabled=false; btn.textContent=own?'احفظ التعديلات على الكود':'اعمل كود' }
+      say('الصور كبيرة أوي ('+fmtKB(total)+'). شيل صورة أو اتنين وجرب تاني.','err');
+      return;
+    }
     if(btn) btn.textContent='بنرفع…';
     say('بنرفع '+packed.length+' صورة…');
-    var nameFor=function(idx){ return 'p'+(idx+1)+'.jpg' };
-    rpc('pf_claim',{p_code:code,p_module:moduleId(),p_name:(cover()['student name']||''),p_files:packed.length,p_bytes:total,p_own:own})
-      .then(function(ok){
-        if(!ok){
-          if(own) throw new Error('claim-failed');
-          /* that code is taken: try another one */
-          if(!own&&tries<3){ tries++; code=newCode(); return rpc('pf_claim',{p_code:code,p_module:moduleId(),p_name:(cover()['student name']||''),p_files:packed.length,p_bytes:total,p_own:false}).then(function(ok2){ if(!ok2) throw new Error('claim-failed') }) }
-          throw new Error('claim-failed');
-        }
-      })
-      .then(function(){
-        var done=[], k=0;
-        function step(){
-          if(k>=packed.length) return done;
-          var item=packed[k], nm=nameFor(k);
-          return fetch(item.c.dataUrl).then(function(r){ return r.blob() })
-            .then(function(blob){ return uploadOne(code,nm,blob) })
-            .then(function(){ done.push(nm); k++; if(btn) btn.textContent='بنرفع '+k+'/'+packed.length+'…'; return step() });
-        }
-        return step();
-      })
-      .then(function(names){
-        var man={
-          v:1, app:'zms-portfolio-code', module:moduleId(), module_name:(cover()['module']||''),
-          student:(cover()['student name']||''), group:(cover()['group']||''),
-          created:new Date().toISOString(),
-          summary:progress(),
-          answers:answers(),
-          photos:packed.map(function(it,idx){
-            return {ib:it.p.ib,ord:it.p.ord,l:it.p.l,t:it.p.t,w:it.p.w,h:it.p.h,z:it.p.z,f:it.p.f,n:it.p.n,m:it.p.m,file:nameFor(idx),w2:it.c.w,h2:it.c.h,bytes:it.c.bytes};
-          })
-        };
-        var body=JSON.stringify(man);
-        return fetch(objUrl(code,'manifest.json'),{
-          method:'POST',
-          headers:headers(code,{'Content-Type':'application/json','x-upsert':'true'}),
-          body:body
-        }).then(function(r){
-          if(!r.ok) return r.text().then(function(t){ throw new Error('manifest '+r.status+' '+String(t).slice(0,100)) });
-          return {names:names,bytes:total+body.length,photos:packed.length};
-        });
-      })
-      .then(function(res){
-        setCode(code);
-        if(btn){ btn.disabled=false; btn.textContent='احفظ التعديلات على الكود' }
-        paint();
-        say('اتحفظ ✓ الكود: '+code+' — فيه '+res.photos+' صورة.','ok');
-        try{ if(window.goatcounter&&goatcounter.count) goatcounter.count({path:'/code-save'}) }catch(e){}
-      })
-      .catch(function(err){
-        if(btn){ btn.disabled=false; btn.textContent=own?'احفظ التعديلات على الكود':'اعمل كود' }
-        /* clean up anything we may have written so a failed save leaves no half copy */
-        var names=[]; for(var j=0;j<packed.length;j++) names.push(nameFor(j));
-        names.push('manifest.json');
-        deleteObjects(code,names).then(function(){ return rpc('pf_release',{p_code:code}).catch(function(){}) }).then(function(){
-          say('مقدرناش نرفع. اتأكد من النت وجرب تاني.','err');
-        });
-        try{ console.error('[pf code] save failed', err) }catch(e){}
+    claim(code).then(function(ok){
+      if(ok) return true;
+      if(own) throw new Error('claim-failed');
+      if(tries>=3) throw new Error('claim-failed');
+      tries++; code=newCode();
+      return claim(code).then(function(ok2){ if(!ok2) throw new Error('claim-failed'); return true });
+    }).then(function(){
+      var done=[], k=0;
+      function step(){
+        if(k>=packed.length) return done;
+        var item=packed[k], nm=nameFor(k);
+        return fetch(item.c.dataUrl).then(function(r){ return r.blob() })
+          .then(function(blob){ return uploadOne(code,nm,blob) })
+          .then(function(){ done.push(nm); k++; if(btn) btn.textContent='بنرفع '+k+'/'+packed.length+'…'; return step() });
+      }
+      return step();
+    }).then(function(){
+      var c=cover();
+      var man={
+        v:1, app:'zms-portfolio-code', module:moduleId(), module_name:(c['module']||''),
+        student:(c['student name']||''), group:(c['group']||''),
+        created:new Date().toISOString(),
+        summary:progress(), answers:answers(),
+        photos:packed.map(function(it,idx){
+          return {ib:it.p.ib,ord:it.p.ord,l:it.p.l,t:it.p.t,w:it.p.w,h:it.p.h,z:it.p.z,
+                  f:it.p.f,n:it.p.n,m:it.p.m,file:nameFor(idx),w2:it.c.w,h2:it.c.h,bytes:it.c.bytes};
+        })
+      };
+      var body=JSON.stringify(man);
+      return fetch(objUrl(code,'manifest.json'),{
+        method:'POST',
+        headers:headers(code,{'Content-Type':'application/json','x-upsert':'true'}),
+        body:body
+      }).then(function(r){
+        if(!r.ok) return r.text().then(function(t){ throw new Error('manifest '+r.status+' '+String(t).slice(0,100)) });
+        return {bytes:total+body.length, photos:packed.length};
       });
+    }).then(function(res){
+      setCode(code);
+      paint();
+      say('اتحفظ ✓ الكود: '+code+' — '+res.photos+' صورة، '+fmtKB(res.bytes)+'.','ok');
+      try{ if(window.goatcounter&&goatcounter.count) goatcounter.count({path:'/code-save'}) }catch(e){}
+    }).catch(function(err){
+      var names=['manifest.json'], j;
+      for(j=0;j<packed.length;j++) names.push(nameFor(j));
+      deleteObjects(code,names).then(function(){ return rpc('pf_release',{p_code:code}).catch(function(){}) }).then(function(){
+        paint();
+        say('مقدرناش نرفع. اتأكد من النت وجرب تاني.','err');
+      });
+      try{ console.error('[pf code] save failed', err) }catch(e){}
+    });
   }
-  var tries=0;
   nextPhoto();
 }
 
 /* ---------- delete ---------- */
-function doDelete(code,btn){
-  if(!code) return;
-  if(!window.confirm('تمسح النسخة المحفوظة على السيرفر للكود '+code+'؟ الشغل على الجهاز مش هيتأثر.')) return;
-  if(btn){ btn.disabled=true; btn.textContent='بيمسح…' }
+function askDelete(code,btn){
+  var wrap=mk('div');
+  wrap.appendChild(mk('p',null,'تمسح النسخة اللي على السيرفر للكود '+code+'؟ اللي على الجهاز مش هيتأثر.'));
+  var yes=mk('button','pri','امسح');
+  var no=mk('button','gh','إلغاء');
+  wrap.appendChild(yes); wrap.appendChild(no);
+  bodyEl.textContent=''; bodyEl.appendChild(wrap);
+  no.addEventListener('click',function(){ paint(); say('') });
+  yes.addEventListener('click',function(){ doDelete(code) });
+}
+function doDelete(code){
+  say('بيمسح…');
   fetch(objUrl(code,'manifest.json'),{headers:headers(code)}).then(function(r){
     if(!r.ok) return null;
     return r.json().catch(function(){ return null });
@@ -3283,12 +3298,9 @@ function doDelete(code,btn){
     return deleteObjects(code,names);
   }).then(function(){ return rpc('pf_release',{p_code:code}).catch(function(){}) })
     .then(function(){
-      clearCode();
-      paint();
-      say('اتمسح من السيرفر ✓','ok');
+      clearCode(); paint(); say('اتمسح من السيرفر ✓','ok');
     },function(){
-      if(btn){ btn.disabled=false; btn.textContent='امسح الكود من السيرفر' }
-      say('مقدرناش نمسح. جرب تاني.','err');
+      paint(); say('مقدرناش نمسح. جرب تاني.','err');
     });
 }
 
@@ -3304,7 +3316,7 @@ function doRestore(raw,btn){
     return r.json();
   }).then(function(man){
     if(!man||man.app!=='zms-portfolio-code') throw new Error('notfound');
-    if(man.module&&man.module!==moduleId()){ throw new Error('wrongmodule:'+man.module) }
+    if(man.module&&man.module!==moduleId()) throw new Error('wrongmodule:'+man.module);
     var photos=(man.photos||[]).slice(0,MAXPHOTOS);
     if(btn) btn.textContent='بننزّل '+photos.length+' صورة…';
     say('بننزّل الصور…');
@@ -3319,15 +3331,12 @@ function doRestore(raw,btn){
       });
     }
     return Promise.resolve().then(step).then(function(list){
-      return applyRestore(man,list).then(function(){ return {code:code,photos:list.length,man:man} });
+      return applyRestore(man,list).then(function(){
+        setCode(code);
+        try{ sessionStorage.setItem(RESTKEY,JSON.stringify({code:code,photos:list.length})) }catch(e){}
+        reload();
+      });
     });
-  }).then(function(res){
-    setCode(res.code);
-    /* the cloud copy was only needed to get here: drop it unless the student keeps it */
-    var del=true;
-    try{ del=window.confirm('اترجعت ✓ ('+res.photos+' صورة).\nنمسح النسخة اللي على السيرفر خلاص؟ (الشغل بقى على الجهاز ده)') }catch(e){}
-    if(del){ deleteObjects(code,['manifest.json'].concat((res.man.photos||[]).map(function(p){ return p.file }))).then(function(){ return rpc('pf_release',{p_code:code}).catch(function(){}) }) }
-    setTimeout(function(){ reload() },del?600:150);
   }).catch(function(err){
     if(btn){ btn.disabled=false; btn.textContent='استرجع من الكود' }
     var m=String(err&&err.message||err);
@@ -3371,7 +3380,6 @@ function applyRestore(man,photos){
         localStorage.setItem(SUMKEY,JSON.stringify({v:1,done:man.summary.done,total:man.summary.total,pct:man.summary.pct,ts:Date.now()}));
       }
     }catch(e){}
-    try{ sessionStorage.setItem(DONEKEY,'1') }catch(e){}
   });
 }
 function reload(){
@@ -3384,13 +3392,53 @@ function reload(){
   location.reload();
 }
 
+/* ---------- the "delete the cloud copy?" offer after a restore ---------- */
+function afterRestore(){
+  var raw=null;
+  try{ raw=sessionStorage.getItem(RESTKEY) }catch(e){}
+  if(!raw) return;
+  try{ sessionStorage.removeItem(RESTKEY) }catch(e){}
+  var info={};
+  try{ info=JSON.parse(raw) }catch(e){ info={code:String(raw),photos:0} }
+  injectCss();
+  var t=mk('div'); t.id='pfCvToast';
+  t.appendChild(mk('b',null,'اترجعت ✓ — الإجابات'+(info.photos?' و '+info.photos+' صورة':'')+' على الجهاز ده.'));
+  t.appendChild(mk('p',null,'النسخة اللي على السيرفر مش محتاجها خلاص. تمسحها؟'));
+  var row=mk('div','row');
+  var yes=mk('button','pri','امسحها');
+  var no=mk('button',null,'سيبها');
+  row.appendChild(yes); row.appendChild(no);
+  t.appendChild(row);
+  document.body.appendChild(t);
+  no.addEventListener('click',function(){ if(t.parentNode) t.remove() });
+  yes.addEventListener('click',function(){
+    yes.disabled=true; yes.textContent='بيمسح…';
+    fetch(objUrl(info.code,'manifest.json'),{headers:headers(info.code)}).then(function(r){
+      if(!r.ok) return null;
+      return r.json().catch(function(){ return null });
+    }).then(function(man){
+      var names=['manifest.json'];
+      if(man&&man.photos) man.photos.forEach(function(p){ if(p&&p.file) names.push(p.file) });
+      return deleteObjects(info.code,names);
+    }).then(function(){ return rpc('pf_release',{p_code:info.code}).catch(function(){}) })
+      .then(function(){
+        clearCode();
+        t.appendChild(mk('p',null,'اتمسحت من السيرفر ✓'));
+        setTimeout(function(){ if(t.parentNode) t.remove() },2500);
+      },function(){
+        yes.disabled=false; yes.textContent='امسحها';
+        t.appendChild(mk('p',null,'مقدرناش نمسح. جرّب من زر الكود.'));
+      });
+  });
+}
+
 /* ---------- buttons in the page ---------- */
 function addBarButton(){
-  if(document.getElementById('pfCodeBtn')) return;
+  if(document.getElementById('pfCvBtn')) return;
   var bar=document.getElementById('bar');
   if(!bar) return;
   var b=document.createElement('button');
-  b.type='button'; b.id='pfCodeBtn'; b.textContent='Code';
+  b.type='button'; b.id='pfCvBtn'; b.textContent='Code';
   b.title='احفظ أو استرجع شغلك بكود';
   b.addEventListener('click',show);
   var back=document.getElementById('bBackup');
@@ -3401,22 +3449,22 @@ function addHeadButton(){
   if(document.getElementById('fmCodeTop')) return;
   var head=document.getElementById('fmHead');
   if(!head) return;
-  var wrap=head.querySelector('.fmhbtns');
   var b=document.createElement('button');
   b.type='button'; b.id='fmCodeTop'; b.className='fmhb'; b.textContent='Code';
   b.title='احفظ أو استرجع شغلك بكود';
   b.addEventListener('click',show);
-  if(wrap) wrap.appendChild(b);
-  else head.appendChild(b);
+  var wrap=head.querySelector('.fmhbtns');
+  if(wrap) wrap.appendChild(b); else head.appendChild(b);
 }
-function watchHead(){
+function boot(){
+  addBarButton();
   addHeadButton();
+  afterRestore();
   if(window.MutationObserver){
     new MutationObserver(function(){ addHeadButton() }).observe(document.body,{childList:true,subtree:false});
   }
   setInterval(addHeadButton,1500);
 }
-function boot(){ addBarButton(); watchHead() }
 if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',boot);
 else setTimeout(boot,0);
 })();
