@@ -2894,6 +2894,532 @@ window.addEventListener('pagehide',flush);
 document.addEventListener('visibilitychange',function(){ if(document.visibilityState==='hidden') flush() });
 })();
 </script>
+<script id="codevault">
+/* ===== Save / restore by code =====
+   A student taps "Code", gets a 6-character code, and on another device types that
+   code to get everything back: answers and photos. Photos are compressed here
+   (long edge 1400, JPEG) and uploaded to Supabase Storage under <code>/…; the
+   bucket is private and every storage request must carry the code itself in an
+   x-pf-code header, which the bucket's policies compare with the folder name.
+   Nothing else in the page changes: local autosave, the JSON backup and the
+   progress row written by the cloudsave block all keep working as they are. */
+(function(){
+'use strict';
+var CFG={url:"https://isfaommkgxmqzbkwkpuh.supabase.co",key:"sb_publishable_4DQ1aCy_bxJtajmCCvU4Hw_7L4_a-4s"};
+if(!CFG.url||CFG.url.indexOf('__SB_')===0) return;
+var BASE=CFG.url.replace(/\/+$/,'');
+var BUCKET='pf-codes';
+var CODEKEY='zms_pf_code:'+location.pathname;
+var LKEY='zms_portfolio_v1:'+location.pathname;
+var SUMKEY='zms_portfolio_summary:'+location.pathname;
+var DB_NAME='zms_portfolio_photos', DB_STORE='photos', DB_INDEX='k';
+var DONEKEY='zms_code_restore_done';
+var ABC='23456789ABCDEFGHJKLMNPQRSTUVWXYZ';   /* no 0/O/1/I */
+var MAXPHOTOS=12;                              /* hard cap per code */
+var MAXEDGE=1400, QUALITY=0.72;
+var MAXBYTES=4000000;                          /* refuse to upload more than this */
+
+/* ---------- small helpers ---------- */
+function mk(tag,cls,text){ var d=document.createElement(tag); if(cls)d.className=cls; if(text!=null)d.textContent=text; return d }
+function clean(t){ return String(t==null?'':t).replace(/[\u064B-\u0652\u0640]/g,'').replace(/\s+/g,' ').trim() }
+function normCode(t){ return String(t==null?'':t).toUpperCase().replace(/[^2-9A-Z]/g,'').replace(/[01IO]/g,'').slice(0,6) }
+function fmtKB(b){ return Math.round((b||0)/1024)+' KB' }
+function newCode(){
+  var out='', buf=new Uint8Array(6);
+  if(window.crypto&&crypto.getRandomValues){ crypto.getRandomValues(buf) } else { for(var j=0;j<6;j++) buf[j]=Math.floor(Math.random()*256) }
+  for(var i=0;i<6;i++) out+=ABC.charAt(buf[i]%ABC.length);
+  return out;
+}
+function getCode(){ try{ return localStorage.getItem(CODEKEY)||'' }catch(e){ return '' } }
+function setCode(c){ try{ localStorage.setItem(CODEKEY,c) }catch(e){} }
+function clearCode(){ try{ localStorage.removeItem(CODEKEY) }catch(e){} }
+function headers(code,extra){
+  var h={'apikey':CFG.key,'Authorization':'Bearer '+CFG.key,'x-pf-code':code};
+  if(extra) for(var k in extra) h[k]=extra[k];
+  return h;
+}
+function objUrl(code,name){ return BASE+'/storage/v1/object/'+BUCKET+'/'+code+'/'+name }
+function rpc(fn,body){
+  return fetch(BASE+'/rest/v1/rpc/'+fn,{
+    method:'POST',
+    headers:{'apikey':CFG.key,'Authorization':'Bearer '+CFG.key,'Content-Type':'application/json'},
+    body:JSON.stringify(body||{})
+  }).then(function(r){ return r.ok ? r.json().catch(function(){ return null }) : Promise.reject(new Error('rpc '+fn+' '+r.status)) });
+}
+
+/* ---------- what is on the page ---------- */
+function domPhotos(){
+  var out=[], ibs=Array.prototype.slice.call(document.querySelectorAll('main .ib'));
+  ibs.forEach(function(ib,i){
+    Array.prototype.slice.call(ib.querySelectorAll('.ph')).forEach(function(ph,j){
+      var img=ph.querySelector('img');
+      if(!img||!img.src) return;
+      out.push({
+        ib:i, ord:j, img:img,
+        l:ph.style.left||'', t:ph.style.top||'', w:ph.style.width||'', h:ph.style.height||'',
+        z:ph.style.zIndex||'', f:ph.classList.contains('fit')?1:0, n:ph.classList.contains('nat')?1:0,
+        m:ph.hasAttribute('data-manual')?1:0
+      });
+    });
+  });
+  return out;
+}
+function answers(){
+  var t=[], a=[];
+  Array.prototype.forEach.call(document.querySelectorAll('main input[type=text],main textarea.tw'),function(i){ t.push(i.value) });
+  Array.prototype.forEach.call(document.querySelectorAll('main textarea:not(.tw)'),function(x){ a.push(x.value) });
+  var cb=document.getElementById('cB'), ci=document.getElementById('cI'), c={};
+  if(cb)c.b=cb.value; if(ci)c.i=ci.value;
+  return {t:t,a:a,c:c};
+}
+function cover(){
+  var out={}, det=document.querySelector('main .det');
+  if(!det) return out;
+  Array.prototype.forEach.call(det.querySelectorAll('.r'),function(r){
+    var cur='';
+    Array.prototype.forEach.call(r.children,function(n){
+      if(n.tagName==='B'){ cur=clean(n.textContent).replace(/\s*:$/,'').toLowerCase() }
+      else if(n.tagName==='INPUT'&&n.type==='text'&&cur){ out[cur]=clean(n.value) }
+    });
+  });
+  return out;
+}
+function progress(){
+  var ids={}, done={};
+  Array.prototype.forEach.call(document.querySelectorAll('[data-cid]'),function(el){
+    var id=el.getAttribute('data-cid'); ids[id]=1;
+    if(el.querySelector('.ph')){ done[id]=1; return }
+    if(el.hasAttribute('data-textonly')){
+      var f=el.querySelectorAll('textarea,input');
+      for(var i=0;i<f.length;i++){ if(String(f[i].value||'').trim()){ done[id]=1; break } }
+    }
+  });
+  var total=Object.keys(ids).length, d=Object.keys(done).length;
+  return {done:d,total:total,pct:total?Math.round(d*100/total):0};
+}
+function moduleId(){
+  var p=location.pathname.replace(/index\.html$/,'').split('/').filter(function(x){return !!x});
+  return p.length?p[p.length-1]:'portfolio';
+}
+
+/* ---------- photo compression ---------- */
+function compress(p){
+  return new Promise(function(res){
+    var img=p.img, w=img.naturalWidth||img.width||0, h=img.naturalHeight||img.height||0;
+    if(!w||!h){ return res(null) }
+    var scale=Math.min(1,MAXEDGE/Math.max(w,h));
+    var cw=Math.max(1,Math.round(w*scale)), ch=Math.max(1,Math.round(h*scale));
+    var c=document.createElement('canvas'); c.width=cw; c.height=ch;
+    var ctx=c.getContext('2d');
+    if(!ctx) return res(null);
+    try{
+      ctx.fillStyle='#ffffff'; ctx.fillRect(0,0,cw,ch);
+      ctx.drawImage(img,0,0,cw,ch);
+    }catch(e){ return res(null) }
+    var url;
+    try{ url=c.toDataURL('image/jpeg',QUALITY) }catch(e){ return res(null) }
+    res({dataUrl:url, bytes:Math.round((url.length-23)*3/4), w:cw, h:ch});
+  });
+}
+
+/* ---------- upload / download ---------- */
+function uploadOne(code,name,blob){
+  return fetch(objUrl(code,name),{
+    method:'POST',
+    headers:headers(code,{'Content-Type':'image/jpeg','x-upsert':'true','cache-control':'max-age=3600'}),
+    body:blob
+  }).then(function(r){
+    if(!r.ok) return r.text().then(function(t){ throw new Error('upload '+r.status+' '+String(t).slice(0,120)) });
+    return true;
+  });
+}
+function downloadOne(code,name){
+  return fetch(objUrl(code,name),{headers:headers(code)}).then(function(r){
+    if(!r.ok) throw new Error('download '+r.status);
+    return r.blob();
+  });
+}
+function blobToDataUrl(b){
+  return new Promise(function(res,rej){
+    var fr=new FileReader();
+    fr.onload=function(){ res(String(fr.result||'')) };
+    fr.onerror=function(){ rej(new Error('read')) };
+    fr.readAsDataURL(b);
+  });
+}
+function deleteObjects(code,names){
+  if(!names||!names.length) return Promise.resolve(true);
+  return fetch(BASE+'/storage/v1/object/'+BUCKET,{
+    method:'DELETE',
+    headers:headers(code,{'Content-Type':'application/json'}),
+    body:JSON.stringify({prefixes:names.map(function(n){ return code+'/'+n })})
+  }).then(function(r){ return r.ok },function(){ return false });
+}
+
+/* ---------- IndexedDB, same shape the page writes ---------- */
+function openDB(){
+  return new Promise(function(res){
+    var req;
+    try{ if(!window.indexedDB) return res(null); req=indexedDB.open(DB_NAME,1) }catch(e){ return res(null) }
+    req.onupgradeneeded=function(){
+      var db=req.result;
+      if(!db.objectStoreNames.contains(DB_STORE)){
+        var os=db.createObjectStore(DB_STORE,{keyPath:'id'});
+        os.createIndex(DB_INDEX,'k',{unique:false});
+      }
+    };
+    req.onsuccess=function(){ res(req.result) };
+    req.onerror=function(){ res(null) };
+    req.onblocked=function(){ res(null) };
+  });
+}
+function writePhotos(list){
+  return openDB().then(function(db){
+    if(!db) return false;
+    return new Promise(function(res){
+      var tx;
+      try{ tx=db.transaction(DB_STORE,'readwrite') }catch(e){ return res(false) }
+      var os=tx.objectStore(DB_STORE), idx=os.index(DB_INDEX);
+      var recs=list.map(function(p){
+        var r={id:LKEY+'|'+p.ib+'|'+p.ord,k:LKEY,ib:p.ib,ord:p.ord,s:p.s,l:p.l||'',t:p.t||'',w:p.w||'',h:p.h||'',z:p.z||'',m:p.m||0};
+        if(typeof p.f!=='undefined')r.f=p.f;
+        if(typeof p.n!=='undefined')r.n=p.n;
+        return r;
+      });
+      try{
+        var cur=idx.openKeyCursor(IDBKeyRange.only(LKEY));
+        cur.onsuccess=function(){
+          var c=cur.result;
+          if(c){ os.delete(c.primaryKey); c.continue() }
+          else { recs.forEach(function(r){ os.put(r) }) }
+        };
+      }catch(e){ return res(false) }
+      tx.oncomplete=function(){ res(true) };
+      tx.onerror=function(){ res(false) };
+      tx.onabort=function(){ res(false) };
+    });
+  },function(){ return false });
+}
+
+/* ---------- the panel ---------- */
+var CSS='#pfCodeBtn,#fmCodeTop{cursor:pointer}'
++'#pfCv{position:fixed;inset:0;z-index:2147483000;display:none;background:rgba(8,12,20,.55);direction:rtl}'
++'#pfCv.on{display:block}'
++'#pfCvBox{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(92vw,420px);max-height:88vh;overflow:auto;background:#fff;color:#16202e;border-radius:14px;padding:18px 18px 14px;box-shadow:0 18px 60px rgba(0,0,0,.35);font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif}'
++'@media (prefers-color-scheme:dark){#pfCvBox{background:#1e1e1e;color:#f4f4f2}}'
++'#pfCvBox h3{margin:0 0 4px;font-size:19px}'
++'#pfCvBox p{margin:0 0 12px;font-size:13px;opacity:.75}'
++'#pfCvCode{font:700 30px/1.1 ui-monospace,Menlo,monospace;letter-spacing:.16em;text-align:center;padding:14px 8px;border:1.5px dashed #a8823c;border-radius:10px;margin:6px 0 12px;user-select:all;direction:ltr}'
++'#pfCvBox button{font:600 14px/1 inherit;padding:12px 14px;border-radius:10px;border:1px solid #c9d0da;background:transparent;color:inherit;cursor:pointer;width:100%;margin:0 0 8px;text-align:center}'
++'#pfCvBox button.pri{background:#10294a;color:#fff;border-color:#10294a}'
++'@media (prefers-color-scheme:dark){#pfCvBox button.pri{background:#d8b268;color:#131313;border-color:#d8b268}}'
++'#pfCvBox button.gh{opacity:.85;font-weight:500}'
++'#pfCvBox button:disabled{opacity:.5}'
++'#pfCvIn{width:100%;box-sizing:border-box;padding:12px;border-radius:10px;border:1px solid #c9d0da;background:transparent;color:inherit;font:700 20px/1 ui-monospace,Menlo,monospace;letter-spacing:.18em;text-align:center;direction:ltr;text-transform:uppercase;margin:0 0 8px}'
++'#pfCvMsg{font-size:13px;min-height:18px;margin:2px 0 10px}'
++'#pfCvMsg.err{color:#b42318}'
++'#pfCvMsg.ok{color:#0a7a3d}'
++'#pfCvHr{border:0;border-top:1px solid #d6dde8;margin:12px 0}'
++'@media (prefers-color-scheme:dark){#pfCvHr{border-top-color:#343431}}';
+
+function injectCss(){ if(document.getElementById('pfCvCss')) return; var s=document.createElement('style'); s.id='pfCvCss'; s.textContent=CSS; document.head.appendChild(s) }
+
+var box=null, codeEl=null, msgEl=null, inputEl=null, bodyEl=null;
+function panel(){
+  if(box) return box;
+  injectCss();
+  var wrap=mk('div'); wrap.id='pfCv';
+  var b=mk('div'); b.id='pfCvBox';
+  var h=mk('h3',null,'كود الحفظ');
+  var p=mk('p',null,'خد كود من هنا، وافتح بيه شغلك — بالإجابات والصور — على أي جهاز تاني.');
+  bodyEl=mk('div');
+  msgEl=mk('div'); msgEl.id='pfCvMsg';
+  b.appendChild(h); b.appendChild(p); b.appendChild(bodyEl);
+  var hr=mk('hr'); hr.id='pfCvHr';
+  b.appendChild(hr);
+  var inTitle=mk('p',null,'عندك كود؟ اكتبه هنا:');
+  inputEl=mk('input'); inputEl.id='pfCvIn'; inputEl.type='text'; inputEl.inputMode='text';
+  inputEl.autocomplete='off'; inputEl.spellcheck=false; inputEl.maxLength=10; inputEl.placeholder='ABC123';
+  var rBtn=mk('button','pri','استرجع من الكود');
+  rBtn.addEventListener('click',function(){ doRestore(inputEl.value,rBtn) });
+  inputEl.addEventListener('input',function(){ var v=normCode(inputEl.value); if(v!==inputEl.value) inputEl.value=v });
+  inputEl.addEventListener('keydown',function(e){ if(e.key==='Enter'){ e.preventDefault(); doRestore(inputEl.value,rBtn) } });
+  b.appendChild(inTitle); b.appendChild(inputEl); b.appendChild(rBtn);
+  b.appendChild(msgEl);
+  var close=mk('button','gh','قفل');
+  close.addEventListener('click',hide);
+  b.appendChild(close);
+  wrap.appendChild(b);
+  wrap.addEventListener('click',function(e){ if(e.target===wrap) hide() });
+  document.body.appendChild(wrap);
+  box=wrap;
+  return wrap;
+}
+function show(){ var w=panel(); paint(); w.classList.add('on') }
+function hide(){ if(box) box.classList.remove('on') }
+function say(t,kind){ if(!msgEl) return; msgEl.textContent=t||''; msgEl.className=kind||'' }
+
+function paint(){
+  if(!bodyEl) return;
+  bodyEl.textContent='';
+  var code=getCode();
+  if(code){
+    bodyEl.appendChild(mk('p',null,'الكود بتاعك على الجهاز ده:'));
+    codeEl=mk('div',null,code); codeEl.id='pfCvCode'; bodyEl.appendChild(codeEl);
+    var bs=mk('button','pri','احفظ التعديلات على الكود');
+    bs.addEventListener('click',function(){ doSave(code,bs) });
+    var bd=mk('button','gh','امسح الكود من السيرفر');
+    bd.addEventListener('click',function(){ doDelete(code,bd) });
+    var bn=mk('button','gh','كود جديد');
+    bn.addEventListener('click',function(){ doSave('',bn) });
+    bodyEl.appendChild(bs); bodyEl.appendChild(bd); bodyEl.appendChild(bn);
+  }else{
+    bodyEl.appendChild(mk('p',null,'لسه مفيش كود على الجهاز ده. اعمل واحد وهاتلاقي شغلك على أي جهاز.'));
+    var bc=mk('button','pri','اعمل كود');
+    bc.addEventListener('click',function(){ doSave('',bc) });
+    bodyEl.appendChild(bc);
+  }
+}
+
+/* ---------- save ---------- */
+function doSave(existing,btn){
+  var all=domPhotos();
+  if(all.length>MAXPHOTOS){ say('أقصى عدد صور في الكود '+MAXPHOTOS+' صورة. عندك '+all.length+'.','err'); return }
+  var code=existing||newCode();
+  var own=!!existing;
+  if(btn){ btn.disabled=true; btn.textContent='بيجهز الصور…' }
+  say('بنجهز الصور…');
+  var packed=[], total=0, i=0;
+  function nextPhoto(){
+    if(i>=all.length) return upload();
+    var p=all[i];
+    compress(p).then(function(c){
+      if(c){ packed.push({p:p,c:c}); total+=c.bytes }
+      i++;
+      if(btn) btn.textContent='بنضغط الصور '+Math.min(i,all.length)+'/'+all.length+'…';
+      nextPhoto();
+    },function(){ i++; nextPhoto() });
+  }
+  function upload(){
+    if(total>MAXBYTES){ if(btn){btn.disabled=false;btn.textContent='اعمل كود'} say('الصور كبيرة أوي ('+fmtKB(total)+'). شيل صورة أو اتنين وجرب تاني.','err'); return }
+    if(btn) btn.textContent='بنرفع…';
+    say('بنرفع '+packed.length+' صورة…');
+    var nameFor=function(idx){ return 'p'+(idx+1)+'.jpg' };
+    rpc('pf_claim',{p_code:code,p_module:moduleId(),p_name:(cover()['student name']||''),p_files:packed.length,p_bytes:total,p_own:own})
+      .then(function(ok){
+        if(!ok){
+          if(own) throw new Error('claim-failed');
+          /* that code is taken: try another one */
+          if(!own&&tries<3){ tries++; code=newCode(); return rpc('pf_claim',{p_code:code,p_module:moduleId(),p_name:(cover()['student name']||''),p_files:packed.length,p_bytes:total,p_own:false}).then(function(ok2){ if(!ok2) throw new Error('claim-failed') }) }
+          throw new Error('claim-failed');
+        }
+      })
+      .then(function(){
+        var done=[], k=0;
+        function step(){
+          if(k>=packed.length) return done;
+          var item=packed[k], nm=nameFor(k);
+          return fetch(item.c.dataUrl).then(function(r){ return r.blob() })
+            .then(function(blob){ return uploadOne(code,nm,blob) })
+            .then(function(){ done.push(nm); k++; if(btn) btn.textContent='بنرفع '+k+'/'+packed.length+'…'; return step() });
+        }
+        return step();
+      })
+      .then(function(names){
+        var man={
+          v:1, app:'zms-portfolio-code', module:moduleId(), module_name:(cover()['module']||''),
+          student:(cover()['student name']||''), group:(cover()['group']||''),
+          created:new Date().toISOString(),
+          summary:progress(),
+          answers:answers(),
+          photos:packed.map(function(it,idx){
+            return {ib:it.p.ib,ord:it.p.ord,l:it.p.l,t:it.p.t,w:it.p.w,h:it.p.h,z:it.p.z,f:it.p.f,n:it.p.n,m:it.p.m,file:nameFor(idx),w2:it.c.w,h2:it.c.h,bytes:it.c.bytes};
+          })
+        };
+        var body=JSON.stringify(man);
+        return fetch(objUrl(code,'manifest.json'),{
+          method:'POST',
+          headers:headers(code,{'Content-Type':'application/json','x-upsert':'true'}),
+          body:body
+        }).then(function(r){
+          if(!r.ok) return r.text().then(function(t){ throw new Error('manifest '+r.status+' '+String(t).slice(0,100)) });
+          return {names:names,bytes:total+body.length,photos:packed.length};
+        });
+      })
+      .then(function(res){
+        setCode(code);
+        if(btn){ btn.disabled=false; btn.textContent='احفظ التعديلات على الكود' }
+        paint();
+        say('اتحفظ ✓ الكود: '+code+' — فيه '+res.photos+' صورة.','ok');
+        try{ if(window.goatcounter&&goatcounter.count) goatcounter.count({path:'/code-save'}) }catch(e){}
+      })
+      .catch(function(err){
+        if(btn){ btn.disabled=false; btn.textContent=own?'احفظ التعديلات على الكود':'اعمل كود' }
+        /* clean up anything we may have written so a failed save leaves no half copy */
+        var names=[]; for(var j=0;j<packed.length;j++) names.push(nameFor(j));
+        names.push('manifest.json');
+        deleteObjects(code,names).then(function(){ return rpc('pf_release',{p_code:code}).catch(function(){}) }).then(function(){
+          say('مقدرناش نرفع. اتأكد من النت وجرب تاني.','err');
+        });
+        try{ console.error('[pf code] save failed', err) }catch(e){}
+      });
+  }
+  var tries=0;
+  nextPhoto();
+}
+
+/* ---------- delete ---------- */
+function doDelete(code,btn){
+  if(!code) return;
+  if(!window.confirm('تمسح النسخة المحفوظة على السيرفر للكود '+code+'؟ الشغل على الجهاز مش هيتأثر.')) return;
+  if(btn){ btn.disabled=true; btn.textContent='بيمسح…' }
+  fetch(objUrl(code,'manifest.json'),{headers:headers(code)}).then(function(r){
+    if(!r.ok) return null;
+    return r.json().catch(function(){ return null });
+  }).then(function(man){
+    var names=['manifest.json'];
+    if(man&&man.photos) man.photos.forEach(function(p){ if(p&&p.file) names.push(p.file) });
+    return deleteObjects(code,names);
+  }).then(function(){ return rpc('pf_release',{p_code:code}).catch(function(){}) })
+    .then(function(){
+      clearCode();
+      paint();
+      say('اتمسح من السيرفر ✓','ok');
+    },function(){
+      if(btn){ btn.disabled=false; btn.textContent='امسح الكود من السيرفر' }
+      say('مقدرناش نمسح. جرب تاني.','err');
+    });
+}
+
+/* ---------- restore ---------- */
+function doRestore(raw,btn){
+  var code=normCode(raw);
+  if(code.length!==6){ say('الكود 6 حروف.','err'); return }
+  if(btn){ btn.disabled=true; btn.textContent='بيدور على الكود…' }
+  say('بندور على الكود…');
+  fetch(objUrl(code,'manifest.json'),{headers:headers(code)}).then(function(r){
+    if(r.status===400||r.status===404) throw new Error('notfound');
+    if(!r.ok) throw new Error('get '+r.status);
+    return r.json();
+  }).then(function(man){
+    if(!man||man.app!=='zms-portfolio-code') throw new Error('notfound');
+    if(man.module&&man.module!==moduleId()){ throw new Error('wrongmodule:'+man.module) }
+    var photos=(man.photos||[]).slice(0,MAXPHOTOS);
+    if(btn) btn.textContent='بننزّل '+photos.length+' صورة…';
+    say('بننزّل الصور…');
+    var out=[], k=0;
+    function step(){
+      if(k>=photos.length) return out;
+      var p=photos[k];
+      return downloadOne(code,p.file).then(blobToDataUrl).then(function(dataUrl){
+        out.push({ib:p.ib,ord:p.ord,s:dataUrl,l:p.l,t:p.t,w:p.w,h:p.h,z:p.z,f:p.f,n:p.n,m:p.m});
+        k++; if(btn) btn.textContent='بننزّل '+k+'/'+photos.length+'…';
+        return step();
+      });
+    }
+    return Promise.resolve().then(step).then(function(list){
+      return applyRestore(man,list).then(function(){ return {code:code,photos:list.length,man:man} });
+    });
+  }).then(function(res){
+    setCode(res.code);
+    /* the cloud copy was only needed to get here: drop it unless the student keeps it */
+    var del=true;
+    try{ del=window.confirm('اترجعت ✓ ('+res.photos+' صورة).\nنمسح النسخة اللي على السيرفر خلاص؟ (الشغل بقى على الجهاز ده)') }catch(e){}
+    if(del){ deleteObjects(code,['manifest.json'].concat((res.man.photos||[]).map(function(p){ return p.file }))).then(function(){ return rpc('pf_release',{p_code:code}).catch(function(){}) }) }
+    setTimeout(function(){ reload() },del?600:150);
+  }).catch(function(err){
+    if(btn){ btn.disabled=false; btn.textContent='استرجع من الكود' }
+    var m=String(err&&err.message||err);
+    if(m.indexOf('notfound')>=0) say('الكود مش موجود. اتأكد من الحروف وجرب تاني.','err');
+    else if(m.indexOf('wrongmodule')>=0) say('الكود ده لموديول تاني ('+m.split(':')[1]+'). افتح نفس الموديول واستخدمه.','err');
+    else say('مقدرناش نسترجع. جرب تاني.','err');
+    try{ console.error('[pf code] restore failed', err) }catch(e){}
+  });
+}
+
+function applyRestore(man,photos){
+  var d={v:2,t:[],a:[],c:{},ph:{}};
+  if(man.answers){
+    if(Array.isArray(man.answers.t)) d.t=man.answers.t;
+    if(Array.isArray(man.answers.a)) d.a=man.answers.a;
+    if(man.answers.c) d.c=man.answers.c;
+  }
+  return writePhotos(photos).then(function(ok){
+    if(ok&&photos.length){
+      var ph={};
+      photos.forEach(function(p){
+        var a=ph[p.ib]||(ph[p.ib]=[]);
+        var item={l:p.l||'',t:p.t||'',w:p.w||'',h:p.h||'',z:p.z||'',m:p.m||0};
+        if(typeof p.f!=='undefined')item.f=p.f;
+        if(typeof p.n!=='undefined')item.n=p.n;
+        a[p.ord]=item;
+      });
+      d.ph=ph;
+    }
+    if(!ok&&photos.length){
+      d.ph=d.ph||{};
+      photos.forEach(function(p){
+        var arr=d.ph[p.ib]||(d.ph[p.ib]=[]);
+        arr[p.ord]=arr[p.ord]||{};
+        arr[p.ord].s=p.s;
+      });
+    }
+    try{ localStorage.setItem(LKEY,JSON.stringify(d)) }catch(e){}
+    try{
+      if(man.summary&&man.summary.total>0){
+        localStorage.setItem(SUMKEY,JSON.stringify({v:1,done:man.summary.done,total:man.summary.total,pct:man.summary.pct,ts:Date.now()}));
+      }
+    }catch(e){}
+    try{ sessionStorage.setItem(DONEKEY,'1') }catch(e){}
+  });
+}
+function reload(){
+  /* stop the page's own unload save from writing the old answers back over this */
+  try{
+    var proto=Object.getPrototypeOf(localStorage)||Storage.prototype;
+    var orig=proto.setItem;
+    proto.setItem=function(k,v){ if(k===LKEY||k===SUMKEY) return; return orig.call(this,k,v) };
+  }catch(e){}
+  location.reload();
+}
+
+/* ---------- buttons in the page ---------- */
+function addBarButton(){
+  if(document.getElementById('pfCodeBtn')) return;
+  var bar=document.getElementById('bar');
+  if(!bar) return;
+  var b=document.createElement('button');
+  b.type='button'; b.id='pfCodeBtn'; b.textContent='Code';
+  b.title='احفظ أو استرجع شغلك بكود';
+  b.addEventListener('click',show);
+  var back=document.getElementById('bBackup');
+  if(back&&back.parentNode) back.parentNode.insertBefore(b,back.nextSibling);
+  else bar.appendChild(b);
+}
+function addHeadButton(){
+  if(document.getElementById('fmCodeTop')) return;
+  var head=document.getElementById('fmHead');
+  if(!head) return;
+  var wrap=head.querySelector('.fmhbtns');
+  var b=document.createElement('button');
+  b.type='button'; b.id='fmCodeTop'; b.className='fmhb'; b.textContent='Code';
+  b.title='احفظ أو استرجع شغلك بكود';
+  b.addEventListener('click',show);
+  if(wrap) wrap.appendChild(b);
+  else head.appendChild(b);
+}
+function watchHead(){
+  addHeadButton();
+  if(window.MutationObserver){
+    new MutationObserver(function(){ addHeadButton() }).observe(document.body,{childList:true,subtree:false});
+  }
+  setInterval(addHeadButton,1500);
+}
+function boot(){ addBarButton(); watchHead() }
+if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',boot);
+else setTimeout(boot,0);
+})();
+</script>
 <script data-goatcounter="https://zms58.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 <script>
 (function () {
