@@ -2913,15 +2913,15 @@ var CODEKEY='zms_pf_code:'+location.pathname;
 var LKEY='zms_portfolio_v1:'+location.pathname;
 var SUMKEY='zms_portfolio_summary:'+location.pathname;
 var DB_NAME='zms_portfolio_photos', DB_STORE='photos', DB_INDEX='k';
-var ABC='23456789ABCDEFGHJKLMNPQRSTUVWXYZ';   /* no 0/O/1/I */
-var MAXPHOTOS=12;                              /* hard cap per code */
+var ABC='0123456789';                          /* six digits */
+var MAXPHOTOS=60;                              /* safety ceiling only; a normal portfolio is far below */
 var MAXEDGE=1400, QUALITY=0.72;
-var MAXBYTES=4000000;                          /* refuse to upload more than this */
+var MAXBYTES=25000000;                         /* safety ceiling only */
 
 /* ---------- small helpers ---------- */
 function mk(tag,cls,text){ var d=document.createElement(tag); if(cls)d.className=cls; if(text!=null)d.textContent=text; return d }
 function clean(t){ return String(t==null?'':t).replace(/[\u064B-\u0652\u0640]/g,'').replace(/\s+/g,' ').trim() }
-function normCode(t){ return String(t==null?'':t).toUpperCase().replace(/[^2-9A-Z]/g,'').replace(/[01IO]/g,'').slice(0,6) }
+function normCode(t){ return String(t==null?'':t).replace(/[^0-9]/g,'').slice(0,6) }
 function fmtKB(b){ return Math.max(1,Math.round((b||0)/1024))+' KB' }
 function newCode(){
   var out='', buf=new Uint8Array(6), i;
@@ -3145,7 +3145,7 @@ function panel(){
   var hr=mk('hr'); hr.id='pfCvHr'; b.appendChild(hr);
   b.appendChild(mk('p',null,'عندك كود؟ اكتبه هنا:'));
   inputEl=mk('input'); inputEl.id='pfCvIn'; inputEl.type='text';
-  inputEl.autocomplete='off'; inputEl.spellcheck=false; inputEl.maxLength=10; inputEl.placeholder='ABC234';
+  inputEl.autocomplete='off'; inputEl.spellcheck=false; inputEl.maxLength=6; inputEl.placeholder='123456'; inputEl.inputMode='numeric';
   inputEl.addEventListener('input',function(){ var v=normCode(inputEl.value); if(v!==inputEl.value) inputEl.value=v });
   b.appendChild(inputEl);
   var rBtn=mk('button','pri','استرجع من الكود');
@@ -3178,13 +3178,13 @@ function paint(){
     var bn=mk('button','gh','كود جديد');
     bn.addEventListener('click',function(){ doSave('',bn) });
     bodyEl.appendChild(bs); bodyEl.appendChild(bn);
-    bodyEl.appendChild(mk('p',null,'مؤقت — صالح لمدة ١٥ دقيقة'));
+    bodyEl.appendChild(mk('p',null,'مؤقت — صالح لمدة ٥ دقايق'));
   }else{
     bodyEl.appendChild(mk('p',null,'لسه مفيش كود على الجهاز ده. اعمل واحد وهاتلاقي شغلك على أي جهاز.'));
     var bc=mk('button','pri','اعمل كود');
     bc.addEventListener('click',function(){ doSave('',bc) });
     bodyEl.appendChild(bc);
-    bodyEl.appendChild(mk('p',null,'مؤقت — صالح لمدة ١٥ دقيقة'));
+    bodyEl.appendChild(mk('p',null,'مؤقت — صالح لمدة ٥ دقايق'));
   }
 }
 
@@ -3259,7 +3259,7 @@ function doSave(existing,btn){
     }).then(function(res){
       setCode(code);
       paint();
-      say('اتحفظ ✓ الكود: '+code+' — '+res.photos+' صورة. صالح لمدة ١٥ دقيقة.','ok');
+      say('اتحفظ ✓ الكود: '+code+' — '+res.photos+' صورة. صالح لمدة ٥ دقايق.','ok');
       try{ if(window.goatcounter&&goatcounter.count) goatcounter.count({path:'/code-save'}) }catch(e){}
     }).catch(function(err){
       var names=['manifest.json'], j;
@@ -3274,18 +3274,43 @@ function doSave(existing,btn){
   nextPhoto();
 }
 
+/* ---------- failed-attempt throttle ----------
+   Six digits is a million combinations. Five misses lock this device's restore
+   box for 15 minutes, and a guess is only useful while a code row is live, so
+   the window is tiny. This throttle is per browser; the anon key can always be
+   used directly, which is why the bucket itself stays unreadable without a live row. */
+var FAILKEY='zms_pf_fails', MAXFAIL=5, LOCKMS=15*60*1000;
+function failState(){
+  var d={n:0,t:0};
+  try{ d=JSON.parse(localStorage.getItem(FAILKEY)||'{"n":0,"t":0}')||d }catch(e){}
+  if(Date.now()-(d.t||0)>LOCKMS) d={n:0,t:0};
+  return d;
+}
+function noteFail(){
+  var d=failState(); d.n=(d.n||0)+1; d.t=Date.now();
+  try{ localStorage.setItem(FAILKEY,JSON.stringify(d)) }catch(e){}
+  return d;
+}
+function lockLeft(){
+  var d=failState();
+  return (d.n>=MAXFAIL) ? Math.max(1,Math.ceil((LOCKMS-(Date.now()-d.t))/60000)) : 0;
+}
+function clearFails(){ try{ localStorage.removeItem(FAILKEY) }catch(e){} }
+
 /* ---------- why did that code not work? ---------- */
 function sayState(code){
   rpc('pf_state',{p_code:code}).then(function(st){
-    if(st==='expired') say('الكود ده انتهت صلاحيته (١٥ دقيقة). اعمل كود جديد من الجهاز اللي فيه شغلك.','err');
+    if(st==='expired') say('الكود ده انتهت صلاحيته (٥ دقايق). اعمل كود جديد من الجهاز اللي فيه شغلك.','err');
     else say('الكود مش موجود. اتأكد من الحروف وجرب تاني.','err');
   },function(){ say('الكود مش موجود. اتأكد من الحروف وجرب تاني.','err') });
 }
 
 /* ---------- restore ---------- */
 function doRestore(raw,btn){
+  var left=lockLeft();
+  if(left>0){ say('جرّبت كتير. استنى '+left+' دقيقة وجرب تاني.','err'); return }
   var code=normCode(raw);
-  if(code.length!==6){ say('الكود 6 حروف.','err'); return }
+  if(code.length!==6){ say('الكود ٦ أرقام.','err'); return }
   if(btn){ btn.disabled=true; btn.textContent='بيدور على الكود…' }
   say('بندور على الكود…');
   fetch(objUrl(code,'manifest.json'),{headers:headers(code),cache:'no-store'}).then(function(r){
@@ -3315,6 +3340,7 @@ function doRestore(raw,btn){
            every photo downloaded and the answers are already on this device */
         var names=['manifest.json'];
         photos.forEach(function(p){ if(p&&p.file) names.push(p.file) });
+        clearFails();
         return deleteObjects(code,names)
           .then(function(){ return rpc('pf_release',{p_code:code}).catch(function(){}) })
           .then(function(){ clearCode() })
@@ -3324,7 +3350,11 @@ function doRestore(raw,btn){
   }).catch(function(err){
     if(btn){ btn.disabled=false; btn.textContent='استرجع من الكود' }
     var m=String(err&&err.message||err);
-    if(m.indexOf('notfound')>=0) sayState(code);
+    if(m.indexOf('notfound')>=0){
+      var d=noteFail();
+      if(d.n>=MAXFAIL){ var lf=lockLeft(); say('جرّبت كتير. استنى '+lf+' دقيقة وجرب تاني.','err') }
+      else sayState(code);
+    }
     else if(m.indexOf('wrongmodule')>=0) say('الكود ده لموديول تاني ('+m.split(':')[1]+'). افتح نفس الموديول واستخدمه.','err');
     else say('مقدرناش نسترجع. جرب تاني.','err');
     try{ console.error('[pf code] restore failed', err) }catch(e){}
@@ -3379,7 +3409,7 @@ function reload(){
 }
 
 /* ---------- the entry lives in the Backup menu ---------- */
-var CODE_SUB='مؤقت — صالح لمدة ١٥ دقيقة';
+var CODE_SUB='كود ٦ أرقام مؤقت صالح لمدة ٥ دقايق';
 function codeRow(iconHtml){
   var b=document.createElement('button');
   b.type='button'; b.className='fmmitem'; b.id='pfCvRow';
