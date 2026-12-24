@@ -75,6 +75,14 @@ main{padding:0 0 4px}
 .open{display:inline-flex;align-items:center;gap:6px;padding:11px 13px;border:1.5px solid var(--gold-text);border-radius:3px;color:var(--gold-text);font:600 11px/1 var(--sans);letter-spacing:.12em;text-transform:uppercase;text-decoration:none;white-space:nowrap;background:transparent}
 .open:hover,.open:focus-visible{background:var(--btn-hover-bg);color:var(--btn-hover-fg);outline:none}
 
+/* how-to guide strip */
+.guide{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:15px 18px;border-top:1px solid var(--rule);background:var(--tint);text-decoration:none;color:var(--head)}
+.guide:hover,.guide:focus-visible{background:var(--sheet);outline:none}
+.guide b{display:block;font:600 16px/1.3 var(--serif);color:var(--head)}
+.guide em{display:block;margin-top:3px;font:500 9.5px/1.4 var(--sans);letter-spacing:.16em;text-transform:uppercase;color:var(--mut);font-style:normal;direction:ltr}
+.guide .g-ar{flex:none;font:400 17px/1 var(--sans);color:var(--gold-text)}
+.guide:hover .g-ar{color:var(--head)}
+
 /* footer */
 footer{border-top:3px double var(--gold);padding:16px 18px 20px;text-align:center;background:var(--sheet)}
 .made{font:500 9.5px/1.5 var(--sans);letter-spacing:.18em;text-transform:uppercase;color:var(--mut)}
@@ -103,6 +111,10 @@ footer{border-top:3px double var(--gold);padding:16px 18px 20px;text-align:cente
   <main>
     <div class="tblhead"><span>Module</span><span>Portfolio</span></div>
     <ol class="rows" id="rows"></ol>
+    <a class="guide" href="how-to/">
+      <span><b>طريقة الاستخدام</b><em>How to fill your portfolio</em></span>
+      <span class="g-ar" aria-hidden="true">&#8592;</span>
+    </a>
   </main>
 
   <footer>
