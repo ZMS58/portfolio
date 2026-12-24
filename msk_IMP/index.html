@@ -2501,7 +2501,7 @@ function openSave(){
 function openBackup(){
   mlist.textContent=''; mfoot.textContent=''; mfoot.hidden=true;
   mtb.textContent='Backup'; mts.textContent='\u064a\u062d\u0641\u0638 \u062a\u0642\u062f\u0645\u0643 \u0641\u064a \u0645\u0644\u0641 \u0644\u0644\u0646\u0642\u0644 \u0628\u064a\u0646 \u0627\u0644\u0623\u062c\u0647\u0632\u0629\u060c \u0645\u0634 PDF';
-  mlist.appendChild(row('down','\u062d\u0641\u0638 \u0627\u0644\u062a\u0642\u062f\u0645','\u0645\u0644\u0641 \u0648\u0627\u062d\u062f \u0641\u064a\u0647 \u0625\u062c\u0627\u0628\u0627\u062a\u0643 \u0648\u0635\u0648\u0631\u0643',doBackup));
+  mlist.appendChild(row('down','\u062d\u0641\u0638 \u0627\u0644\u062a\u0642\u062f\u0645','\u0645\u0644\u0641 \u0641\u064a\u0647 \u0643\u0644 \u0634\u063a\u0644\u0643 \u062a\u0642\u062f\u0631 \u062a\u0646\u0642\u0644\u0647 \u0644\u0623\u064a \u062c\u0647\u0627\u0632',doBackup));
   mlist.appendChild(row('up','\u0627\u0633\u062a\u0631\u062f\u0627\u062f \u0627\u0644\u062a\u0642\u062f\u0645','\u0645\u0646 \u0645\u0644\u0641 \u062d\u0641\u0638\u062a\u0647 \u0642\u0628\u0644 \u0643\u062f\u0647',doRestore));
   openMenu();
 }
@@ -3161,12 +3161,13 @@ function paint(){
     var bn=mk('button','gh','كود جديد');
     bn.addEventListener('click',function(){ doSave('',bn) });
     bodyEl.appendChild(bs); bodyEl.appendChild(bn);
-    bodyEl.appendChild(mk('p',null,'النسخة اللي على السيرفر بتتشال لوحدها أول ما تسترجع بكود، ولو محدش استرجعها بتتشال بعد 14 يوم.'));
+    bodyEl.appendChild(mk('p',null,'مؤقت — صالح لمدة ١٥ دقيقة'));
   }else{
     bodyEl.appendChild(mk('p',null,'لسه مفيش كود على الجهاز ده. اعمل واحد وهاتلاقي شغلك على أي جهاز.'));
     var bc=mk('button','pri','اعمل كود');
     bc.addEventListener('click',function(){ doSave('',bc) });
     bodyEl.appendChild(bc);
+    bodyEl.appendChild(mk('p',null,'مؤقت — صالح لمدة ١٥ دقيقة'));
   }
 }
 
@@ -3241,7 +3242,7 @@ function doSave(existing,btn){
     }).then(function(res){
       setCode(code);
       paint();
-      say('اتحفظ ✓ الكود: '+code+' — '+res.photos+' صورة، '+fmtKB(res.bytes)+'.','ok');
+      say('اتحفظ ✓ الكود: '+code+' — '+res.photos+' صورة. صالح لمدة ١٥ دقيقة.','ok');
       try{ if(window.goatcounter&&goatcounter.count) goatcounter.count({path:'/code-save'}) }catch(e){}
     }).catch(function(err){
       var names=['manifest.json'], j;
@@ -3254,6 +3255,14 @@ function doSave(existing,btn){
     });
   }
   nextPhoto();
+}
+
+/* ---------- why did that code not work? ---------- */
+function sayState(code){
+  rpc('pf_state',{p_code:code}).then(function(st){
+    if(st==='expired') say('الكود ده انتهت صلاحيته (١٥ دقيقة). اعمل كود جديد من الجهاز اللي فيه شغلك.','err');
+    else say('الكود مش موجود. اتأكد من الحروف وجرب تاني.','err');
+  },function(){ say('الكود مش موجود. اتأكد من الحروف وجرب تاني.','err') });
 }
 
 /* ---------- restore ---------- */
@@ -3298,7 +3307,7 @@ function doRestore(raw,btn){
   }).catch(function(err){
     if(btn){ btn.disabled=false; btn.textContent='استرجع من الكود' }
     var m=String(err&&err.message||err);
-    if(m.indexOf('notfound')>=0) say('الكود مش موجود. اتأكد من الحروف وجرب تاني.','err');
+    if(m.indexOf('notfound')>=0) sayState(code);
     else if(m.indexOf('wrongmodule')>=0) say('الكود ده لموديول تاني ('+m.split(':')[1]+'). افتح نفس الموديول واستخدمه.','err');
     else say('مقدرناش نسترجع. جرب تاني.','err');
     try{ console.error('[pf code] restore failed', err) }catch(e){}
@@ -3376,11 +3385,28 @@ function addHeadButton(){
   var wrap=head.querySelector('.fmhbtns');
   if(wrap) wrap.appendChild(b); else head.appendChild(b);
 }
+function addMenuItem(){
+  var body=document.querySelector('#barMenu .mm-body');
+  if(!body||document.getElementById('pfCvMenu')) return;
+  var item=document.createElement('div');
+  item.id='pfCvMenu';
+  item.style.cssText='padding:10px 12px;border-top:1px solid rgba(128,128,128,.25);cursor:pointer';
+  var t=document.createElement('div'); t.textContent='كود الحفظ'; t.style.cssText='font-weight:600';
+  var sub=document.createElement('div'); sub.textContent='مؤقت — صالح لمدة ١٥ دقيقة';
+  sub.style.cssText='font-size:12px;opacity:.7;margin-top:2px';
+  item.appendChild(t); item.appendChild(sub);
+  item.addEventListener('click',function(){
+    var bar=document.getElementById('bar'); if(bar) bar.classList.remove('mopen');
+    show();
+  });
+  body.appendChild(item);
+}
 function boot(){
   addBarButton();
   addHeadButton();
+  addMenuItem();
   if(window.MutationObserver){
-    new MutationObserver(function(){ addHeadButton() }).observe(document.body,{childList:true,subtree:false});
+    new MutationObserver(function(){ addHeadButton(); addMenuItem() }).observe(document.body,{childList:true,subtree:false});
   }
   setInterval(addHeadButton,1500);
 }
