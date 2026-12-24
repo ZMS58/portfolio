@@ -3161,13 +3161,13 @@ function paint(){
     var bn=mk('button','gh','كود جديد');
     bn.addEventListener('click',function(){ doSave('',bn) });
     bodyEl.appendChild(bs); bodyEl.appendChild(bn);
-    bodyEl.appendChild(mk('p',null,'مؤقت — صالح لمدة ٥ دقايق'));
+    bodyEl.appendChild(mk('p',null,'مؤقت — صالح لمدة ١٥ دقيقة'));
   }else{
     bodyEl.appendChild(mk('p',null,'لسه مفيش كود على الجهاز ده. اعمل واحد وهاتلاقي شغلك على أي جهاز.'));
     var bc=mk('button','pri','اعمل كود');
     bc.addEventListener('click',function(){ doSave('',bc) });
     bodyEl.appendChild(bc);
-    bodyEl.appendChild(mk('p',null,'مؤقت — صالح لمدة ٥ دقايق'));
+    bodyEl.appendChild(mk('p',null,'مؤقت — صالح لمدة ١٥ دقيقة'));
   }
 }
 
@@ -3242,19 +3242,31 @@ function doSave(existing,btn){
     }).then(function(res){
       setCode(code);
       paint();
-      say('اتحفظ ✓ الكود: '+code+' — '+res.photos+' صورة. صالح لمدة ٥ دقايق.','ok');
+      say('اتحفظ ✓ الكود: '+code+' — '+res.photos+' صورة. صالح لمدة ١٥ دقيقة.','ok');
       try{ if(window.goatcounter&&goatcounter.count) goatcounter.count({path:'/code-save'}) }catch(e){}
     }).catch(function(err){
       var names=['manifest.json'], j;
       for(j=0;j<packed.length;j++) names.push(nameFor(j));
       deleteObjects(code,names).then(function(){ return rpc('pf_release',{p_code:code}).catch(function(){}) }).then(function(){
         paint();
-        say('مقدرناش نرفع. اتأكد من النت وجرب تاني.','err');
+        say(errText(err),'err');
       });
       try{ console.error('[pf code] save failed', err) }catch(e){}
     });
   }
   nextPhoto();
+}
+
+/* ---------- what actually went wrong ---------- */
+function errText(err){
+  var m=String((err&&err.message)||err||'');
+  if(m.indexOf('claim-failed')>=0) return 'مقدرناش نحفظ الكود على السيرفر. جرب تاني.';
+  if(m.indexOf('local-write')>=0) return 'مفيش مساحة على الجهاز ده. فضّي شوية وجرب تاني.';
+  if(/\b413\b/.test(m)) return 'مساحة السيرفر اتملت. جرب بعد شوية أو شيل صورة.';
+  if(/\b40[13]\b/.test(m)) return 'السيرفر رفض الرفع ('+m.replace(/^[^0-9]*/,'').slice(0,3)+'). اعمل refresh وجرب تاني.';
+  if(/\b5\d\d\b/.test(m)) return 'السيرفر مش متاح دلوقتي. جرب بعد شوية.';
+  if(m.indexOf('Failed to fetch')>=0||m.indexOf('NetworkError')>=0||m.indexOf('load failed')>=0) return 'النت قطع. اتأكد من الاتصال وجرب تاني.';
+  return 'مقدرناش نرفع. جرب تاني.';
 }
 
 /* ---------- failed-attempt throttle ----------
@@ -3283,7 +3295,7 @@ function clearFails(){ try{ localStorage.removeItem(FAILKEY) }catch(e){} }
 /* ---------- why did that code not work? ---------- */
 function sayState(code){
   rpc('pf_state',{p_code:code}).then(function(st){
-    if(st==='expired') say('الكود ده انتهت صلاحيته (٥ دقايق). اعمل كود جديد من الجهاز اللي فيه شغلك.','err');
+    if(st==='expired') say('الكود ده انتهت صلاحيته (١٥ دقيقة). اعمل كود جديد من الجهاز اللي فيه شغلك.','err');
     else say('الكود مش موجود. اتأكد من الحروف وجرب تاني.','err');
   },function(){ say('الكود مش موجود. اتأكد من الحروف وجرب تاني.','err') });
 }
@@ -3339,7 +3351,7 @@ function doRestore(raw,btn){
       else sayState(code);
     }
     else if(m.indexOf('wrongmodule')>=0) say('الكود ده لموديول تاني ('+m.split(':')[1]+'). افتح نفس الموديول واستخدمه.','err');
-    else say('مقدرناش نسترجع. جرب تاني.','err');
+    else say(errText(err),'err');
     try{ console.error('[pf code] restore failed', err) }catch(e){}
   });
 }
@@ -3392,7 +3404,7 @@ function reload(){
 }
 
 /* ---------- the entry lives in the Backup menu ---------- */
-var CODE_SUB='كود ٦ أرقام مؤقت صالح لمدة ٥ دقايق';
+var CODE_SUB='كود ٦ أرقام مؤقت صالح لمدة ١٥ دقيقة';
 function codeRow(iconHtml){
   var b=document.createElement('button');
   b.type='button'; b.className='fmmitem'; b.id='pfCvRow';
