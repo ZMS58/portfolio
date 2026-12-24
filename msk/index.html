@@ -3426,9 +3426,20 @@ function addBackupRow(){
   var menu=document.getElementById('fmMenu');
   if(!menu||menu.hidden) return;
   var list=menu.querySelector('.fmmlist');
-  if(!list||document.getElementById('pfCvRow')) return;
-  var first=list.querySelector('.fmmitem .ic');
-  list.appendChild(codeRow(first?first.innerHTML:''));
+  if(!list) return;
+  /* the same container is reused by the Save menu: the code row belongs only
+     where the backup rows are, so take it out everywhere else */
+  var isBackup=false;
+  Array.prototype.forEach.call(list.querySelectorAll('.fmmitem b'),function(b){
+    if(b.textContent.indexOf('حفظ التقدم')===0) isBackup=true;
+  });
+  var row=document.getElementById('pfCvRow');
+  if(isBackup&&!row){
+    var first=list.querySelector('.fmmitem .ic');
+    list.appendChild(codeRow(first?first.innerHTML:''));
+  }else if(!isBackup&&row){
+    row.parentNode.removeChild(row);
+  }
 }
 function hookBackup(){
   var menu=document.getElementById('fmMenu');
