@@ -2912,7 +2912,6 @@ var BUCKET='pf-codes';
 var CODEKEY='zms_pf_code:'+location.pathname;
 var LKEY='zms_portfolio_v1:'+location.pathname;
 var SUMKEY='zms_portfolio_summary:'+location.pathname;
-var RESTKEY='zms_pf_restored';
 var DB_NAME='zms_portfolio_photos', DB_STORE='photos', DB_INDEX='k';
 var ABC='23456789ABCDEFGHJKLMNPQRSTUVWXYZ';   /* no 0/O/1/I */
 var MAXPHOTOS=12;                              /* hard cap per code */
@@ -3178,9 +3177,8 @@ function paint(){
     bs.addEventListener('click',function(){ doSave(code,bs) });
     var bn=mk('button','gh','كود جديد');
     bn.addEventListener('click',function(){ doSave('',bn) });
-    var bd=mk('button','gh','امسح الكود من السيرفر');
-    bd.addEventListener('click',function(){ askDelete(code,bd) });
-    bodyEl.appendChild(bs); bodyEl.appendChild(bn); bodyEl.appendChild(bd);
+    bodyEl.appendChild(bs); bodyEl.appendChild(bn);
+    bodyEl.appendChild(mk('p',null,'النسخة اللي على السيرفر بتتشال لوحدها أول ما تسترجع بكود، ولو محدش استرجعها بتتشال بعد 14 يوم.'));
   }else{
     bodyEl.appendChild(mk('p',null,'لسه مفيش كود على الجهاز ده. اعمل واحد وهاتلاقي شغلك على أي جهاز.'));
     var bc=mk('button','pri','اعمل كود');
@@ -3275,34 +3273,6 @@ function doSave(existing,btn){
   nextPhoto();
 }
 
-/* ---------- delete ---------- */
-function askDelete(code,btn){
-  var wrap=mk('div');
-  wrap.appendChild(mk('p',null,'تمسح النسخة اللي على السيرفر للكود '+code+'؟ اللي على الجهاز مش هيتأثر.'));
-  var yes=mk('button','pri','امسح');
-  var no=mk('button','gh','إلغاء');
-  wrap.appendChild(yes); wrap.appendChild(no);
-  bodyEl.textContent=''; bodyEl.appendChild(wrap);
-  no.addEventListener('click',function(){ paint(); say('') });
-  yes.addEventListener('click',function(){ doDelete(code) });
-}
-function doDelete(code){
-  say('بيمسح…');
-  fetch(objUrl(code,'manifest.json'),{headers:headers(code)}).then(function(r){
-    if(!r.ok) return null;
-    return r.json().catch(function(){ return null });
-  }).then(function(man){
-    var names=['manifest.json'];
-    if(man&&man.photos) man.photos.forEach(function(p){ if(p&&p.file) names.push(p.file) });
-    return deleteObjects(code,names);
-  }).then(function(){ return rpc('pf_release',{p_code:code}).catch(function(){}) })
-    .then(function(){
-      clearCode(); paint(); say('اتمسح من السيرفر ✓','ok');
-    },function(){
-      paint(); say('مقدرناش نمسح. جرب تاني.','err');
-    });
-}
-
 /* ---------- restore ---------- */
 function doRestore(raw,btn){
   var code=normCode(raw);
@@ -3330,10 +3300,16 @@ function doRestore(raw,btn){
       });
     }
     return Promise.resolve().then(step).then(function(list){
-      return applyRestore(man,list).then(function(){
-        setCode(code);
-        try{ sessionStorage.setItem(RESTKEY,JSON.stringify({code:code,photos:list.length})) }catch(e){}
-        reload();
+      return applyRestore(man,list).then(function(ok){
+        if(!ok) throw new Error('local-write');
+        /* the copy is only needed to get here: drop it now, but only because
+           every photo downloaded and the answers are already on this device */
+        var names=['manifest.json'];
+        photos.forEach(function(p){ if(p&&p.file) names.push(p.file) });
+        return deleteObjects(code,names)
+          .then(function(){ return rpc('pf_release',{p_code:code}).catch(function(){}) })
+          .then(function(){ clearCode() })
+          .then(function(){ reload() });
       });
     });
   }).catch(function(err){
@@ -3373,12 +3349,14 @@ function applyRestore(man,photos){
         arr[p.ord].s=p.s;
       });
     }
-    try{ localStorage.setItem(LKEY,JSON.stringify(d)) }catch(e){}
+    var okWrite=false;
+    try{ localStorage.setItem(LKEY,JSON.stringify(d)); okWrite=true }catch(e){}
     try{
       if(man.summary&&man.summary.total>0){
         localStorage.setItem(SUMKEY,JSON.stringify({v:1,done:man.summary.done,total:man.summary.total,pct:man.summary.pct,ts:Date.now()}));
       }
     }catch(e){}
+    return okWrite;
   });
 }
 function reload(){
@@ -3389,46 +3367,6 @@ function reload(){
     proto.setItem=function(k,v){ if(k===LKEY||k===SUMKEY) return; return orig.call(this,k,v) };
   }catch(e){}
   location.reload();
-}
-
-/* ---------- the "delete the cloud copy?" offer after a restore ---------- */
-function afterRestore(){
-  var raw=null;
-  try{ raw=sessionStorage.getItem(RESTKEY) }catch(e){}
-  if(!raw) return;
-  try{ sessionStorage.removeItem(RESTKEY) }catch(e){}
-  var info={};
-  try{ info=JSON.parse(raw) }catch(e){ info={code:String(raw),photos:0} }
-  injectCss();
-  var t=mk('div'); t.id='pfCvToast';
-  t.appendChild(mk('b',null,'اترجعت ✓ — الإجابات'+(info.photos?' و '+info.photos+' صورة':'')+' على الجهاز ده.'));
-  t.appendChild(mk('p',null,'النسخة اللي على السيرفر مش محتاجها خلاص. تمسحها؟'));
-  var row=mk('div','row');
-  var yes=mk('button','pri','امسحها');
-  var no=mk('button',null,'سيبها');
-  row.appendChild(yes); row.appendChild(no);
-  t.appendChild(row);
-  document.body.appendChild(t);
-  no.addEventListener('click',function(){ if(t.parentNode) t.remove() });
-  yes.addEventListener('click',function(){
-    yes.disabled=true; yes.textContent='بيمسح…';
-    fetch(objUrl(info.code,'manifest.json'),{headers:headers(info.code)}).then(function(r){
-      if(!r.ok) return null;
-      return r.json().catch(function(){ return null });
-    }).then(function(man){
-      var names=['manifest.json'];
-      if(man&&man.photos) man.photos.forEach(function(p){ if(p&&p.file) names.push(p.file) });
-      return deleteObjects(info.code,names);
-    }).then(function(){ return rpc('pf_release',{p_code:info.code}).catch(function(){}) })
-      .then(function(){
-        clearCode();
-        t.appendChild(mk('p',null,'اتمسحت من السيرفر ✓'));
-        setTimeout(function(){ if(t.parentNode) t.remove() },2500);
-      },function(){
-        yes.disabled=false; yes.textContent='امسحها';
-        t.appendChild(mk('p',null,'مقدرناش نمسح. جرّب من زر الكود.'));
-      });
-  });
 }
 
 /* ---------- buttons in the page ---------- */
@@ -3458,7 +3396,6 @@ function addHeadButton(){
 function boot(){
   addBarButton();
   addHeadButton();
-  afterRestore();
   if(window.MutationObserver){
     new MutationObserver(function(){ addHeadButton() }).observe(document.body,{childList:true,subtree:false});
   }
