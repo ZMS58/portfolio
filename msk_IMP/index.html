@@ -3170,11 +3170,17 @@ function paint(){
       }catch(e){ flash('مقدرناش ننسخ') }
     }
     copyBtn.addEventListener('click',function(){
+      var settled=false;
+      var done=function(){ settled=true; flash('اتنسخ ✓') };
+      var fb=function(){ if(settled) return; settled=true; fallback() };
+      /* iPhone Safari can leave the clipboard promise pending without a real
+         tap, so the select-and-copy fallback also fires on a short timer */
+      var t=setTimeout(fb,800);
       try{
         if(navigator.clipboard&&navigator.clipboard.writeText){
-          navigator.clipboard.writeText(code).then(function(){ flash('اتنسخ ✓') },fallback);
-        }else fallback();
-      }catch(e){ fallback() }
+          navigator.clipboard.writeText(code).then(function(){ clearTimeout(t); done() },function(){ clearTimeout(t); fb() });
+        }else{ clearTimeout(t); fb() }
+      }catch(e){ clearTimeout(t); fb() }
     });
     bodyEl.appendChild(copyBtn);
     var bs=mk('button','pri','احفظ التعديلات على الكود');
