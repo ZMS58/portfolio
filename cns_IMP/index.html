@@ -3249,7 +3249,7 @@ function doSave(existing,btn){
       var body=JSON.stringify(man);
       return fetch(objUrl(code,'manifest.json'),{
         method:'POST',
-        headers:headers(code,{'Content-Type':'application/json','x-upsert':'true'}),
+        headers:headers(code,{'Content-Type':'application/json','x-upsert':'true','cache-control':'no-cache'}),
         body:body
       }).then(function(r){
         if(!r.ok) return r.text().then(function(t){ throw new Error('manifest '+r.status+' '+String(t).slice(0,100)) });
