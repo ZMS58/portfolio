@@ -2734,10 +2734,11 @@ try{
 </script>
 <script id="cloudsave">
 /* ===== Cloud progress (write-only) =====
-   Sends the student's text answers to Youssef's Supabase database as one new row
-   per save. The page never reads anything back from it, so no student can see
-   another student's work. Local autosave, the JSON backup and the PDF are
-   untouched: if the network fails, nothing on screen changes. */
+   Sends the student's name, group and module to Youssef's Supabase database as
+   one new row per save - nothing about the work itself. The page never reads
+   anything back, so no student can see another student's row. Local autosave,
+   the JSON backup, the code save and the PDF are untouched: if the network
+   fails, nothing on screen changes. */
 (function(){
 'use strict';
 var CFG={url:"https://isfaommkgxmqzbkwkpuh.supabase.co",key:"sb_publishable_4DQ1aCy_bxJtajmCCvU4Hw_7L4_a-4s"};
@@ -2747,7 +2748,6 @@ var DEVKEY='zms_pf_device';
 var DEBOUNCE=2500;      /* after typing stops */
 var MAXWAIT=45000;      /* while typing without a pause */
 var GAP=20000;          /* never more than one row per 20s */
-var MAXBODY=240000;     /* bytes of answers we are willing to send */
 
 var tmr=0, dirtyAt=0, lastAt=0, lastSig='';
 
@@ -2784,60 +2784,24 @@ function cover(){
   });
   return out;
 }
-/* same count the page uses for its own completion percentage */
-function progress(){
-  var ids={}, done={};
-  Array.prototype.forEach.call(document.querySelectorAll('[data-cid]'),function(el){
-    var id=el.getAttribute('data-cid'); ids[id]=1;
-    if(el.querySelector('.ph')){ done[id]=1; return }
-    if(el.hasAttribute('data-textonly')){
-      var f=el.querySelectorAll('textarea,input');
-      for(var i=0;i<f.length;i++){ if(String(f[i].value||'').trim()){ done[id]=1; break } }
-    }
-  });
-  var total=Object.keys(ids).length, d=Object.keys(done).length;
-  return {done:d,total:total,pct:total?Math.round(d*100/total):0};
-}
-/* same split the page itself uses for its local save:
-   text inputs and auto-growing title boxes in t, the big answer boxes in a */
-function answers(){
-  var t=[], a=[];
-  Array.prototype.forEach.call(document.querySelectorAll('main input[type=text],main textarea.tw'),function(i){ t.push(i.value) });
-  Array.prototype.forEach.call(document.querySelectorAll('main textarea:not(.tw)'),function(x){ a.push(x.value) });
-  return {t:t,a:a};
-}
-function photos(){ return document.querySelectorAll('main .ib .ph').length }
 function build(){
   var c=cover(), name=c['student name']||'';
   if(!name) return null;                       /* no identity typed yet: save nothing */
   var g=c['group']||'';
-  var num=c['student number']||c['seat number']||c['student id']||'';
-  var p=progress();
-  var r={
+  /* name, group, module and the server's timestamp: nothing about the work itself */
+  return {
     module: moduleId().slice(0,40),
-    module_name: (c['module']||'').slice(0,120),
     student_name: name.slice(0,120),
     student_group: g.slice(0,40),
-    student_key: [norm(name),norm(g),norm(num)].filter(Boolean).join('|').slice(0,190),
-    student_number: num.slice(0,40),
-    phase: (c['phase']||'').slice(0,20),
-    semester: (c['semester']||'').slice(0,20),
-    mentor: (c['mentor name']||'').slice(0,120),
-    filled: p.done, total: p.total, pct: p.pct,
-    photos: photos(),
-    answers: answers(),
-    device_id: device(),
-    client_ts: new Date().toISOString()
+    student_key: [norm(name),norm(g)].filter(Boolean).join('|').slice(0,190)
   };
-  return r;
 }
 function sig(r){
-  return r? (r.student_key+'\u0001'+r.module+'\u0001'+r.filled+'/'+r.total+'\u0001'+JSON.stringify(r.answers)) : '';
+  return r? (r.student_key+'\u0001'+r.module+'\u0001'+r.student_name+'\u0001'+r.student_group) : '';
 }
 function post(r,keepalive){
   var body;
   try{ body=JSON.stringify(r) }catch(e){ return }
-  if(body.length>MAXBODY){ r.answers={t:[],a:[]}; body=JSON.stringify(r) }
   var opts={
     method:'POST',
     headers:{'apikey':CFG.key,'Authorization':'Bearer '+CFG.key,'Content-Type':'application/json','Prefer':'return=minimal'},
