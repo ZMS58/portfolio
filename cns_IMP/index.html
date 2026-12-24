@@ -3173,6 +3173,27 @@ function paint(){
   if(code){
     bodyEl.appendChild(mk('p',null,'الكود بتاعك على الجهاز ده:'));
     bodyEl.appendChild(mk('div',null,code)).id='pfCvCode';
+    var copyBtn=mk('button','gh','انسخ الكود');
+    copyBtn.id='pfCvCopy';
+    function flash(t){ copyBtn.textContent=t; setTimeout(function(){ copyBtn.textContent='انسخ الكود' },2000) }
+    function fallback(){
+      var el=document.getElementById('pfCvCode');
+      try{
+        var r=document.createRange(); r.selectNodeContents(el);
+        var sel=window.getSelection(); sel.removeAllRanges(); sel.addRange(r);
+        var ok=false;
+        try{ ok=document.execCommand('copy') }catch(e){ ok=false }
+        flash(ok?'اتنسخ ✓':'الكود متحدد — اضغط نسخ');
+      }catch(e){ flash('مقدرناش ننسخ') }
+    }
+    copyBtn.addEventListener('click',function(){
+      try{
+        if(navigator.clipboard&&navigator.clipboard.writeText){
+          navigator.clipboard.writeText(code).then(function(){ flash('اتنسخ ✓') },fallback);
+        }else fallback();
+      }catch(e){ fallback() }
+    });
+    bodyEl.appendChild(copyBtn);
     var bs=mk('button','pri','احفظ التعديلات على الكود');
     bs.addEventListener('click',function(){ doSave(code,bs) });
     var bn=mk('button','gh','كود جديد');
