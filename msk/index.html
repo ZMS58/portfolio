@@ -2732,6 +2732,151 @@ try{
 })();
 
 </script>
+<script id="cloudsave">
+/* ===== Cloud progress (write-only) =====
+   Sends the student's text answers to Youssef's Supabase database as one new row
+   per save. The page never reads anything back from it, so no student can see
+   another student's work. Local autosave, the JSON backup and the PDF are
+   untouched: if the network fails, nothing on screen changes. */
+(function(){
+'use strict';
+var CFG={url:"https://isfaommkgxmqzbkwkpuh.supabase.co",key:"sb_publishable_4DQ1aCy_bxJtajmCCvU4Hw_7L4_a-4s"};
+if(!CFG.url||CFG.url.indexOf('__SB_')===0) return;      /* not configured */
+var ENDPOINT=CFG.url.replace(/\/+$/,'')+'/rest/v1/portfolio_progress';
+var DEVKEY='zms_pf_device';
+var DEBOUNCE=2500;      /* after typing stops */
+var MAXWAIT=45000;      /* while typing without a pause */
+var GAP=20000;          /* never more than one row per 20s */
+var MAXBODY=240000;     /* bytes of answers we are willing to send */
+
+var tmr=0, dirtyAt=0, lastAt=0, lastSig='';
+
+function ls(k){ try{ return localStorage.getItem(k) }catch(e){ return null } }
+function put(k,v){ try{ localStorage.setItem(k,v) }catch(e){} }
+function clean(t){ return String(t==null?'':t).replace(/[\u064B-\u0652\u0640]/g,'').replace(/\s+/g,' ').trim() }
+function norm(t){
+  return clean(t).toLowerCase()
+    .replace(/[\u0622\u0623\u0625]/g,'\u0627')
+    .replace(/\u0649/g,'\u064A')
+    .replace(/\u0629/g,'\u0647');
+}
+function device(){
+  var d=ls(DEVKEY);
+  if(d&&d.length>=8) return d;
+  d=(window.crypto&&crypto.randomUUID)?crypto.randomUUID():('d'+Date.now().toString(36)+Math.random().toString(36).slice(2,10));
+  put(DEVKEY,d);
+  return d;
+}
+function moduleId(){
+  var p=location.pathname.replace(/index\.html$/,'').split('/').filter(function(x){return !!x});
+  return p.length?p[p.length-1]:'portfolio';
+}
+/* the cover page rows: "Student name:", "Group:", "Phase:", ... -> value */
+function cover(){
+  var out={}, det=document.querySelector('main .det');
+  if(!det) return out;
+  Array.prototype.forEach.call(det.querySelectorAll('.r'),function(r){
+    var cur='';
+    Array.prototype.forEach.call(r.children,function(n){
+      if(n.tagName==='B'){ cur=norm(n.textContent).replace(/\s*:$/,'') }
+      else if(n.tagName==='INPUT'&&n.type==='text'&&cur){ out[cur]=clean(n.value) }
+    });
+  });
+  return out;
+}
+/* same count the page uses for its own completion percentage */
+function progress(){
+  var ids={}, done={};
+  Array.prototype.forEach.call(document.querySelectorAll('[data-cid]'),function(el){
+    var id=el.getAttribute('data-cid'); ids[id]=1;
+    if(el.querySelector('.ph')){ done[id]=1; return }
+    if(el.hasAttribute('data-textonly')){
+      var f=el.querySelectorAll('textarea,input');
+      for(var i=0;i<f.length;i++){ if(String(f[i].value||'').trim()){ done[id]=1; break } }
+    }
+  });
+  var total=Object.keys(ids).length, d=Object.keys(done).length;
+  return {done:d,total:total,pct:total?Math.round(d*100/total):0};
+}
+/* same split the page itself uses for its local save:
+   text inputs and auto-growing title boxes in t, the big answer boxes in a */
+function answers(){
+  var t=[], a=[];
+  Array.prototype.forEach.call(document.querySelectorAll('main input[type=text],main textarea.tw'),function(i){ t.push(i.value) });
+  Array.prototype.forEach.call(document.querySelectorAll('main textarea:not(.tw)'),function(x){ a.push(x.value) });
+  return {t:t,a:a};
+}
+function photos(){ return document.querySelectorAll('main .ib .ph').length }
+function build(){
+  var c=cover(), name=c['student name']||'';
+  if(!name) return null;                       /* no identity typed yet: save nothing */
+  var g=c['group']||'';
+  var num=c['student number']||c['seat number']||c['student id']||'';
+  var p=progress();
+  var r={
+    module: moduleId().slice(0,40),
+    module_name: (c['module']||'').slice(0,120),
+    student_name: name.slice(0,120),
+    student_group: g.slice(0,40),
+    student_key: [norm(name),norm(g),norm(num)].filter(Boolean).join('|').slice(0,190),
+    student_number: num.slice(0,40),
+    phase: (c['phase']||'').slice(0,20),
+    semester: (c['semester']||'').slice(0,20),
+    mentor: (c['mentor name']||'').slice(0,120),
+    filled: p.done, total: p.total, pct: p.pct,
+    photos: photos(),
+    answers: answers(),
+    device_id: device(),
+    client_ts: new Date().toISOString()
+  };
+  return r;
+}
+function sig(r){
+  return r? (r.student_key+'\u0001'+r.module+'\u0001'+r.filled+'/'+r.total+'\u0001'+JSON.stringify(r.answers)) : '';
+}
+function post(r,keepalive){
+  var body;
+  try{ body=JSON.stringify(r) }catch(e){ return }
+  if(body.length>MAXBODY){ r.answers={t:[],a:[]}; body=JSON.stringify(r) }
+  var opts={
+    method:'POST',
+    headers:{'apikey':CFG.key,'Authorization':'Bearer '+CFG.key,'Content-Type':'application/json','Prefer':'return=minimal'},
+    body:body
+  };
+  if(keepalive&&body.length<60000) opts.keepalive=true;
+  try{ fetch(ENDPOINT,opts).catch(function(){}) }catch(e){ }
+}
+function push(now){
+  var r=build();
+  if(!r) return;
+  var s=sig(r);
+  if(s===lastSig) return;
+  var wait=GAP-(now-lastAt);
+  if(wait>0){ if(!tmr) tmr=setTimeout(function(){ tmr=0; push(Date.now()) },wait); return }
+  lastSig=s; lastAt=now;
+  post(r,false);
+}
+function soon(){
+  var now=Date.now();
+  if(!dirtyAt) dirtyAt=now;
+  if(now-dirtyAt>=MAXWAIT){ dirtyAt=0; if(tmr){ clearTimeout(tmr); tmr=0 } push(now); return }
+  if(tmr) return;
+  tmr=setTimeout(function(){ tmr=0; dirtyAt=0; push(Date.now()) },DEBOUNCE);
+}
+function flush(){
+  var r=build();
+  if(!r) return;
+  var s=sig(r);
+  if(s===lastSig) return;
+  lastSig=s; lastAt=Date.now();
+  post(r,true);
+}
+document.addEventListener('input',soon,true);
+document.addEventListener('change',soon,true);
+window.addEventListener('pagehide',flush);
+document.addEventListener('visibilitychange',function(){ if(document.visibilityState==='hidden') flush() });
+})();
+</script>
 <script data-goatcounter="https://zms58.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 <script>
 (function () {
