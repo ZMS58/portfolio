@@ -3275,8 +3275,9 @@ function doSave(existing,btn){
 }
 
 /* ---------- what actually went wrong ---------- */
-function errText(err){
+function errText(err,ctx){
   var m=String((err&&err.message)||err||'');
+  if(ctx==='restore'&&m.indexOf('download')===0) return 'النسخة اللي على السيرفر ناقصة، مش هينفع نسترجع منها. اعمل كود جديد من الجهاز اللي فيه شغلك.';
   if(m.indexOf('claim-failed')>=0) return 'مقدرناش نحفظ الكود على السيرفر. جرب تاني.';
   if(m.indexOf('local-write')>=0) return 'مفيش مساحة على الجهاز ده. فضّي شوية وجرب تاني.';
   if(/\b413\b/.test(m)) return 'مساحة السيرفر اتملت. جرب بعد شوية أو شيل صورة.';
@@ -3368,7 +3369,7 @@ function doRestore(raw,btn){
       else sayState(code);
     }
     else if(m.indexOf('wrongmodule')>=0) say('الكود ده لموديول تاني ('+m.split(':')[1]+'). افتح نفس الموديول واستخدمه.','err');
-    else say(errText(err),'err');
+    else say(errText(err,'restore'),'err');
     try{ console.error('[pf code] restore failed', err) }catch(e){}
   });
 }
