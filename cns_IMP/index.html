@@ -3385,11 +3385,16 @@ function addBarButton(){
   if(!bar) return;
   var b=document.createElement('button');
   b.type='button'; b.id='pfCvBtn'; b.textContent='Code';
-  b.title='احفظ أو استرجع شغلك بكود';
+  b.title='احفظ أو استرجع شغلك بكود — مؤقت، صالح لمدة ١٥ دقيقة';
   b.addEventListener('click',show);
   var back=document.getElementById('bBackup');
   if(back&&back.parentNode) back.parentNode.insertBefore(b,back.nextSibling);
   else bar.appendChild(b);
+  /* on a phone the bar is already full: leave the entry in the More menu
+     instead of pushing a button off the edge */
+  try{
+    if(bar.scrollWidth>bar.clientWidth+2){ b.remove() }
+  }catch(e){}
 }
 function addHeadButton(){
   if(document.getElementById('fmCodeTop')) return;
