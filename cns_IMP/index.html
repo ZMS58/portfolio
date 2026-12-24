@@ -3103,7 +3103,7 @@ function writePhotos(list){
 }
 
 /* ---------- styles ---------- */
-var CSS='#pfCvBtn,#fmCodeTop{cursor:pointer}'
+var CSS=''
 +'#pfCv{position:fixed;inset:0;z-index:2147483000;display:none;background:rgba(8,12,20,.55);direction:rtl}'
 +'#pfCv.on{display:block}'
 +'#pfCvBox{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(92vw,420px);max-height:88vh;overflow:auto;background:#fff;color:#16202e;border-radius:14px;padding:18px 18px 14px;box-shadow:0 18px 60px rgba(0,0,0,.35);font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif}'
@@ -3378,59 +3378,52 @@ function reload(){
   location.reload();
 }
 
-/* ---------- buttons in the page ---------- */
-function addBarButton(){
-  if(document.getElementById('pfCvBtn')) return;
-  var bar=document.getElementById('bar');
-  if(!bar) return;
+/* ---------- the entry lives in the Backup menu ---------- */
+var CODE_SUB='مؤقت — صالح لمدة ١٥ دقيقة';
+function codeRow(iconHtml){
   var b=document.createElement('button');
-  b.type='button'; b.id='pfCvBtn'; b.textContent='Code';
-  b.title='احفظ أو استرجع شغلك بكود — مؤقت، صالح لمدة ١٥ دقيقة';
-  b.addEventListener('click',show);
-  var back=document.getElementById('bBackup');
-  if(back&&back.parentNode) back.parentNode.insertBefore(b,back.nextSibling);
-  else bar.appendChild(b);
-  /* on a phone the bar is already full: leave the entry in the More menu
-     instead of pushing a button off the edge */
-  try{
-    if(bar.scrollWidth>bar.clientWidth+2){ b.remove() }
-  }catch(e){}
-}
-function addHeadButton(){
-  if(document.getElementById('fmCodeTop')) return;
-  var head=document.getElementById('fmHead');
-  if(!head) return;
-  var b=document.createElement('button');
-  b.type='button'; b.id='fmCodeTop'; b.className='fmhb'; b.textContent='Code';
-  b.title='احفظ أو استرجع شغلك بكود';
-  b.addEventListener('click',show);
-  var wrap=head.querySelector('.fmhbtns');
-  if(wrap) wrap.appendChild(b); else head.appendChild(b);
-}
-function addMenuItem(){
-  var body=document.querySelector('#barMenu .mm-body');
-  if(!body||document.getElementById('pfCvMenu')) return;
-  var item=document.createElement('div');
-  item.id='pfCvMenu';
-  item.style.cssText='padding:10px 12px;border-top:1px solid rgba(128,128,128,.25);cursor:pointer';
-  var t=document.createElement('div'); t.textContent='كود الحفظ'; t.style.cssText='font-weight:600';
-  var sub=document.createElement('div'); sub.textContent='مؤقت — صالح لمدة ١٥ دقيقة';
-  sub.style.cssText='font-size:12px;opacity:.7;margin-top:2px';
-  item.appendChild(t); item.appendChild(sub);
-  item.addEventListener('click',function(){
-    var bar=document.getElementById('bar'); if(bar) bar.classList.remove('mopen');
+  b.type='button'; b.className='fmmitem'; b.id='pfCvRow';
+  var ic=document.createElement('span'); ic.className='ic'; ic.innerHTML=iconHtml||'';
+  var tx=document.createElement('span'); tx.className='tx';
+  var lb=document.createElement('b'); lb.textContent='كود الحفظ';
+  var sb=document.createElement('em'); sb.textContent=CODE_SUB;
+  tx.appendChild(lb); tx.appendChild(sb);
+  b.appendChild(ic); b.appendChild(tx);
+  b.addEventListener('click',function(){
+    var x=document.querySelector('#fmMenu .fmpx');
+    if(x) x.click();
     show();
   });
-  body.appendChild(item);
+  return b;
+}
+function addBackupRow(){
+  var menu=document.getElementById('fmMenu');
+  if(!menu||menu.hidden) return;
+  var list=menu.querySelector('.fmmlist');
+  if(!list||document.getElementById('pfCvRow')) return;
+  var first=list.querySelector('.fmmitem .ic');
+  list.appendChild(codeRow(first?first.innerHTML:''));
+}
+function hookBackup(){
+  var menu=document.getElementById('fmMenu');
+  if(menu&&!menu.__pfHook){
+    menu.__pfHook=true;
+    if(window.MutationObserver){
+      new MutationObserver(function(){ addBackupRow() }).observe(menu,{childList:true,subtree:true,attributes:true,attributeFilter:['hidden']});
+    }
+  }
+  ['bBackup','fmBackupTop'].forEach(function(id){
+    var b=document.getElementById(id);
+    if(b&&!b.__pfHook){ b.__pfHook=true; b.addEventListener('click',function(){ setTimeout(addBackupRow,60) }) }
+  });
+  addBackupRow();
 }
 function boot(){
-  addBarButton();
-  addHeadButton();
-  addMenuItem();
+  hookBackup();
   if(window.MutationObserver){
-    new MutationObserver(function(){ addHeadButton(); addMenuItem() }).observe(document.body,{childList:true,subtree:false});
+    new MutationObserver(function(){ hookBackup() }).observe(document.body,{childList:true,subtree:false});
   }
-  setInterval(addHeadButton,1500);
+  setInterval(hookBackup,1500);
 }
 if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',boot);
 else setTimeout(boot,0);
