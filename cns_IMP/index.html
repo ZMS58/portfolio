@@ -266,7 +266,38 @@ main textarea.tw{flex:none;width:100%;min-width:0;height:8.6mm;min-height:0;over
 #bar #barStat{line-height:1.35}
 #bar.phone #barStat,#bar.compact #barStat{padding:6px 10px 6px}
 #bar.phone.mopen #barMenu,#bar.compact.mopen #barMenu{padding-bottom:10px}
-</style></head><body><div id="bar"><a id="bHome" href="../" title="Back to the homepage · الرئيسية"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.6 12 3.2l9 7.4M5.6 9.6V21h12.8V9.6"/></svg><span class="hl">Home</span></a><div class="pg"><span id="pt">0 / 0 cards filled (0%)</span><span id="ptc">0/0 · 0%</span><div class="trk"><i id="pf"></i></div></div><button id="bPdf" type="button" title="Save the portfolio as a PDF">Save PDF</button><button id="bDocx" type="button" title="Save a fixed-layout Word document that matches the PDF">Save Word</button><button id="bReset" type="button" title="Reset every entry">Reset</button><button id="bMenu" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="barMenu" aria-label="More options" title="More options"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg></button><div id="barMenu" role="menu"><div class="mm-head">More</div><div class="mm-body"></div></div></div>
+</style><style id="rot-xl">
+/* ---- rotate control on a photo: two round buttons, the same size and behaviour as the delete button ---- */
+.ph .rl,.ph .rr{position:absolute;bottom:2px;width:18px;height:18px;border:0;border-radius:50%;
+  background:rgba(24,48,96,.92);color:#fff;font:12px/18px Arial;padding:0;cursor:pointer;z-index:3;
+  box-shadow:0 0 0 1px rgba(255,255,255,.55)}
+.ph .rl{left:2px}
+.ph .rr{left:23px}
+.ph .rl,.ph .rr{transform:scale(min(var(--u)*1.66,3.4));transform-origin:bottom left}
+.ph .rl:active,.ph .rr:active{background:rgba(24,48,96,1)}
+@media print{.ph .rl,.ph .rr{display:none!important}}
+html.pdf .ph .rl,html.pdf .ph .rr{display:none!important}
+/* ---- the three sections moved to the end: one card per page, bigger fields ---- */
+.card.xl .ch{font-size:14pt}
+.card.xl .kick{font-size:10.5pt}
+.card.xl .f b{font-size:10.5pt}
+.card.xl .f input{height:12mm;font-size:15pt}
+.card.xl .f textarea,.card.xl textarea,.card.xl textarea.tw{font-size:15pt}
+.card.xl textarea.tw{height:12mm}
+.card.xl .cb{grid-template-columns:1fr 72mm;gap:4mm}
+.card.xl .ib .lb{font-size:11pt}
+/* ---- rotate on the fill-form thumbnails (phone) ---- */
+.fmthumb button.rot{top:auto;right:auto;bottom:0;width:24px;height:22px;border-radius:0;
+  background:rgba(24,48,96,.88);color:#fff;font:13px/22px Arial}
+.fmthumb button.rl{left:0;border-radius:0 3px 0 0}
+.fmthumb button.rr{left:24px;border-radius:3px 0 0 0}
+#fmBody .fmthumb button.rot{top:auto;right:auto;bottom:0;height:22px;border-radius:0;
+  background:var(--hx-band);color:var(--hx-onband);opacity:.94}
+#fmBody .fmthumb button.rl{left:0}
+#fmBody .fmthumb button.rr{left:24px}
+#fmBody .fmthumb button.rot:hover{background:var(--hx-gold);color:#131313}
+</style>
+</head><body><div id="bar"><a id="bHome" href="../" title="Back to the homepage · الرئيسية"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.6 12 3.2l9 7.4M5.6 9.6V21h12.8V9.6"/></svg><span class="hl">Home</span></a><div class="pg"><span id="pt">0 / 0 cards filled (0%)</span><span id="ptc">0/0 · 0%</span><div class="trk"><i id="pf"></i></div></div><button id="bPdf" type="button" title="Save the portfolio as a PDF">Save PDF</button><button id="bDocx" type="button" title="Save a fixed-layout Word document that matches the PDF">Save Word</button><button id="bReset" type="button" title="Reset every entry">Reset</button><button id="bMenu" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="barMenu" aria-label="More options" title="More options"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg></button><div id="barMenu" role="menu"><div class="mm-head">More</div><div class="mm-body"></div></div></div>
 <main><section class="page cover"><div class="lh"><div class="lg"></div></div><div class="ct"><div class="ttl"><h1>Undergraduate Zagazig medical student portfolio 2026–2027</h1><p>(2023 bylaw)</p></div><div class="ill"></div><div class="det"><div class="r"><b>Student name:</b><input type="text" dir="auto" value="" data-def=""></div><div class="r"><b>Group:</b><input type="text" dir="auto" value="" data-def=""></div><div class="r"><b>Phase:</b><input class="s" type="text" dir="auto" value="I" data-def="I"><b>Semester:</b><input class="s" type="text" dir="auto" value="S3" data-def="S3"></div><div class="r"><b>Module:</b><input type="text" dir="auto" value="Nervous &amp; Behaviour System" data-def="Nervous &amp; Behaviour System"></div><div class="r"><b>Mentor name:</b><input type="text" dir="auto" value="" data-def=""></div></div></div></section>
 <section class="page big"><div class="lh"><div class="lg"></div></div><div class="pc"><h2 class="hd">The Objectives of the student portfolio:</h2><ol class="obj"><li>Provide documented evidence of students’ participation and engagement in practical and educational activities conducted under faculty supervision.</li><li>Support directed self-learning through structured academic tasks and learning activities assigned by faculty and documented within the portfolio.</li><li>Promote self-directed learning by encouraging students to undertake independent learning activities and provide evidence of their learning and achievements.</li><li>Develop reflective learning skills through structured self-reflection on students’ performance, learning experiences, strengths, and areas for improvement, supporting professional growth and lifelong learning.</li><li>Document formative feedback and selected graded components to support monitoring of students’ progress and achievement of the intended learning outcomes.</li></ol><div class="sec"><h2 class="hd"><u>Evidence of Learning Activities</u> <span class="mk" style="font-size:17pt">(2.25 marks)</span></h2></div><p class="tx" style="font-size:13.5pt;line-height:1.4"><b>1-Students are required to upload one quiz or assignment completed during the lectures of each speciality, as evidence of their participation and learning.</b></p></div></section>
 <section class="page "><div class="lh"><div class="lg"></div></div><div class="pc"><div class="stack "><div class="card" data-cid="lec1"><div class="kick">Anatomy lecture</div><div class="ch"><span>Anatomy</span><span class="mk">(0.25 mark)</span></div><div class="cb"><div class="fl"><label class="f "><b>1. Title of the Lecture</b><input type="text" dir="auto" value=""></label><label class="f "><b>2. Date of attendance</b><input type="text" dir="auto" value=""></label><label class="f g"><b>3. Brief description of the session content</b><textarea dir="auto"></textarea></label><label class="f g"><b>4. What did you learn from this session?</b><textarea dir="auto"></textarea></label></div><div class="ib " style="--ar:.42"><span class="lb">quiz</span><div class="area"></div><div class="tools"><button type="button" class="add">＋ Add image</button><button type="button" class="eq">Equalize</button></div><input type="file" accept="image/*" multiple hidden></div></div></div><div class="card" data-cid="lec2"><div class="ch"><span>Physiology</span><span class="mk">(0.25 mark)</span></div><div class="cb"><div class="fl"><label class="f "><b>1. Title of the Lecture</b><input type="text" dir="auto" value=""></label><label class="f "><b>2. Date of attendance</b><input type="text" dir="auto" value=""></label><label class="f g"><b>3. Brief description of the session content</b><textarea dir="auto"></textarea></label><label class="f g"><b>4. What did you learn from this session?</b><textarea dir="auto"></textarea></label></div><div class="ib " style="--ar:.42"><span class="lb">quiz</span><div class="area"></div><div class="tools"><button type="button" class="add">＋ Add image</button><button type="button" class="eq">Equalize</button></div><input type="file" accept="image/*" multiple hidden></div></div></div></div></div></section>
@@ -394,7 +425,7 @@ function readImg(file){
 }
 function addPhoto(ib,src,nat){
   var d=document.createElement('div');d.className='ph'+(nat?' fit nat':'');d.style.zIndex=++Z;
-  d.innerHTML='<img alt="" draggable="false"><button class="x" type="button" title="Delete image">\u2715</button><i class="rz"></i>';
+  d.innerHTML='<img alt="" draggable="false"><button class="x" type="button" title="Delete image">\u2715</button><button class="rl" type="button" title="Rotate left">\u21ba</button><button class="rr" type="button" title="Rotate right">\u21bb</button><i class="rz"></i>';
   d.firstChild.src=src;
   if(nat&&nat.w>0&&nat.h>0){d.setAttribute('data-nw',nat.w);d.setAttribute('data-nh',nat.h)}
   $('.area',ib).appendChild(d);
@@ -423,15 +454,56 @@ document.addEventListener('change',function(e){
     });
   }
 });
+/* ---------- rotate a photo: turn the pixels and the frame together ----------
+   the picture is re-drawn into a canvas, so the rotation is baked into the image itself:
+   it prints rotated, it survives a reload, the JSON backup and the code save, and every
+   other part of the page (resize, crop, PDF, Word) keeps working untouched. */
+function rotatePhoto(ph,dir){
+  var img=ph.querySelector('img');if(!img||!img.src)return;
+  var area=ph.parentNode,ar=area?area.getBoundingClientRect():null;
+  var L=parseFloat(ph.style.left)||0,T=parseFloat(ph.style.top)||0,W=parseFloat(ph.style.width)||0,H=parseFloat(ph.style.height)||0;
+  var src=img.src,im=new Image();
+  im.onload=function(){
+    var w=im.naturalWidth,h=im.naturalHeight;
+    if(!w||!h)return;
+    var c=document.createElement('canvas');c.width=h;c.height=w;
+    var x=c.getContext('2d');
+    x.fillStyle='#fff';x.fillRect(0,0,h,w);
+    x.translate(h/2,w/2);x.rotate(dir*Math.PI/2);x.drawImage(im,-w/2,-h/2,w,h);
+    var d=null;try{d=c.toDataURL('image/jpeg',.92)}catch(e){d=null}
+    var nw=c.width,nh=c.height;c.width=c.height=1;
+    if(!d||d.length<100)return;
+    img.src=d;
+    if(ph.classList.contains('nat')){ph.setAttribute('data-nw',nw);ph.setAttribute('data-nh',nh)}
+    if(ar&&ar.width>0&&ar.height>0&&W>0&&H>0){
+      /* the frame turns with the picture: width and height swap around the same centre,
+         and a frame that would spill outside its box is scaled back inside it */
+      var cx=(L+W/2)/100*ar.width, cy=(T+H/2)/100*ar.height;
+      var nwPx=H/100*ar.height, nhPx=W/100*ar.width;
+      var k=Math.min(1,ar.width/nwPx,ar.height/nhPx);
+      nwPx*=k;nhPx*=k;
+      var pw=nwPx/ar.width*100, phh=nhPx/ar.height*100;
+      var nl=Math.max(0,Math.min(100-pw,(cx-nwPx/2)/ar.width*100));
+      var nt=Math.max(0,Math.min(100-phh,(cy-nhPx/2)/ar.height*100));
+      ph.style.left=nl+'%';ph.style.top=nt+'%';ph.style.width=pw+'%';ph.style.height=phh+'%';
+    }
+    ph.setAttribute('data-manual','1');
+    try{document.dispatchEvent(new Event('change',{bubbles:true}))}catch(e){}
+  };
+  im.onerror=function(){};
+  im.src=src;
+}
+window.__pfRotate=rotatePhoto;
 document.addEventListener('click',function(e){
   var t=e.target;
+  if(t.closest('.ph .rl')||t.closest('.ph .rr')){var phR=t.closest('.ph');rotatePhoto(phR,t.closest('.rl')?-1:1);return}
   if(t.closest('.add')){var ib0=t.closest('.ib'),fi0=$('input[type=file]',ib0);if(fi0){fi0.removeAttribute('data-from');fi0.click()}return}
   if(t.closest('.eq')){var ibq=t.closest('.ib');$$('.ph',ibq).forEach(function(p){p.classList.remove('nat');p.removeAttribute('data-manual')});layout(ibq,true);return}
   if(t.closest('.ph .x')){var ib=t.closest('.ib');t.closest('.ph').remove();layout(ib);progress()}
 });
 var st=null;
 document.addEventListener('pointerdown',function(e){
-  var ph=e.target.closest&&e.target.closest('.ph');if(!ph||e.target.closest('.x'))return;
+  var ph=e.target.closest&&e.target.closest('.ph');if(!ph||e.target.closest('.x,.rl,.rr'))return;
   var a=ph.parentNode,r=a.getBoundingClientRect(),mode=e.target.classList.contains('rz')?'rz':'mv';
   ph.style.zIndex=++Z;ph.setPointerCapture(e.pointerId);
   st={ph:ph,mode:mode,x:e.clientX,y:e.clientY,l:parseFloat(ph.style.left),t:parseFloat(ph.style.top),w:parseFloat(ph.style.width),h:parseFloat(ph.style.height),aw:r.width,ah:r.height};
@@ -862,7 +934,7 @@ window.addEventListener('load',init);init();
   var KEY='zms_portfolio_v1:'+location.pathname;
   var SUMKEY='zms_portfolio_summary:'+location.pathname;
   var DB_NAME='zms_portfolio_photos', DB_STORE='photos', DB_INDEX='k';
-  var PH_HTML='<img alt="" draggable="false"><button class="x" type="button" title="Delete image">\u2715</button><i class="rz"></i>';
+  var PH_HTML='<img alt="" draggable="false"><button class="x" type="button" title="Delete image">\u2715</button><button class="rl" type="button" title="Rotate left">\u21ba</button><button class="rr" type="button" title="Rotate right">\u21bb</button><i class="rz"></i>';
   var bar=document.getElementById('bar');
   var st=document.createElement('span');
   st.id='barStat';
