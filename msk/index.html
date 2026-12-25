@@ -443,8 +443,10 @@ document.addEventListener('change',function(e){
    other part of the page (resize, crop, PDF, Word) keeps working untouched. */
 function rotatePhoto(ph,dir){
   var img=ph.querySelector('img');if(!img||!img.src)return;
-  var area=ph.parentNode,ar=area?area.getBoundingClientRect():null;
+  var ib=ph.closest('.ib'),area=ph.parentNode;
+  var ar=area?area.getBoundingClientRect():null;
   var L=parseFloat(ph.style.left)||0,T=parseFloat(ph.style.top)||0,W=parseFloat(ph.style.width)||0,H=parseFloat(ph.style.height)||0;
+  var manual=ph.hasAttribute('data-manual');
   var src=img.src,im=new Image();
   im.onload=function(){
     var w=im.naturalWidth,h=im.naturalHeight;
@@ -457,20 +459,24 @@ function rotatePhoto(ph,dir){
     var nw=c.width,nh=c.height;c.width=c.height=1;
     if(!d||d.length<100)return;
     img.src=d;
-    if(ph.classList.contains('nat')){ph.setAttribute('data-nw',nw);ph.setAttribute('data-nh',nh)}
-    if(ar&&ar.width>0&&ar.height>0&&W>0&&H>0){
-      /* the frame turns with the picture: width and height swap around the same centre,
-         and a frame that would spill outside its box is scaled back inside it */
-      var cx=(L+W/2)/100*ar.width, cy=(T+H/2)/100*ar.height;
-      var nwPx=H/100*ar.height, nhPx=W/100*ar.width;
-      var k=Math.min(1,ar.width/nwPx,ar.height/nhPx);
-      nwPx*=k;nhPx*=k;
-      var pw=nwPx/ar.width*100, phh=nhPx/ar.height*100;
-      var nl=Math.max(0,Math.min(100-pw,(cx-nwPx/2)/ar.width*100));
-      var nt=Math.max(0,Math.min(100-phh,(cy-nhPx/2)/ar.height*100));
-      ph.style.left=nl+'%';ph.style.top=nt+'%';ph.style.width=pw+'%';ph.style.height=phh+'%';
+    if(manual){
+      /* a photo the student placed by hand keeps its size: only the frame turns with the picture */
+      if(ar&&ar.width>0&&ar.height>0&&W>0&&H>0){
+        var cx=(L+W/2)/100*ar.width,cy=(T+H/2)/100*ar.height;
+        var bw=H/100*ar.height,bh=W/100*ar.width;
+        var k=Math.min(1,ar.width/bw,ar.height/bh);bw*=k;bh*=k;
+        var pw=bw/ar.width*100,phh=bh/ar.height*100;
+        ph.style.left=Math.max(0,Math.min(100-pw,(cx-bw/2)/ar.width*100))+'%';
+        ph.style.top=Math.max(0,Math.min(100-phh,(cy-bh/2)/ar.height*100))+'%';
+        ph.style.width=pw+'%';ph.style.height=phh+'%';
+      }
+    }else{
+      /* an auto-placed photo keeps its own proportions inside its cell, so the upright picture is
+         never squashed into the old sideways frame */
+      ph.classList.add('fit');ph.classList.add('nat');
+      ph.setAttribute('data-nw',nw);ph.setAttribute('data-nh',nh);
+      if(ib)layout(ib,false);
     }
-    ph.setAttribute('data-manual','1');
     try{document.dispatchEvent(new Event('change',{bubbles:true}))}catch(e){}
   };
   im.onerror=function(){};
