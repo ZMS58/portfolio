@@ -3243,13 +3243,13 @@ function paint(){
     var bn=mk('button','gh','كود جديد');
     bn.addEventListener('click',function(){ doSave('',bn) });
     bodyEl.appendChild(bs); bodyEl.appendChild(bn);
-    bodyEl.appendChild(mk('p',null,'مؤقت — صالح لمدة ٥ دقايق'));
+    bodyEl.appendChild(mk('p',null,'مؤقت — صالح لمدة ١٥ دقيقة'));
   }else{
     bodyEl.appendChild(mk('p',null,'لسه مفيش كود على الجهاز ده. اعمل واحد وهاتلاقي شغلك على أي جهاز.'));
     var bc=mk('button','pri','اعمل كود');
     bc.addEventListener('click',function(){ doSave('',bc) });
     bodyEl.appendChild(bc);
-    bodyEl.appendChild(mk('p',null,'مؤقت — صالح لمدة ٥ دقايق'));
+    bodyEl.appendChild(mk('p',null,'مؤقت — صالح لمدة ١٥ دقيقة'));
   }
 }
 
@@ -3324,7 +3324,7 @@ function doSave(existing,btn){
     }).then(function(res){
       setCode(code);
       paint();
-      say('اتحفظ ✓ الكود: '+code+' — '+res.photos+' صورة. صالح لمدة ٥ دقايق.','ok');
+      say('اتحفظ ✓ الكود: '+code+' — '+res.photos+' صورة. صالح لمدة ١٥ دقيقة.','ok');
       try{ if(window.goatcounter&&goatcounter.count) goatcounter.count({path:'/code-save'}) }catch(e){}
     }).catch(function(err){
       var names=['manifest.json'], j;
@@ -3378,7 +3378,7 @@ function clearFails(){ try{ localStorage.removeItem(FAILKEY) }catch(e){} }
 /* ---------- why did that code not work? ---------- */
 function sayState(code){
   rpc('pf_state',{p_code:code}).then(function(st){
-    if(st==='expired') say('الكود ده انتهت صلاحيته (٥ دقايق). اعمل كود جديد من الجهاز اللي فيه شغلك.','err');
+    if(st==='expired') say('الكود ده انتهت صلاحيته (١٥ دقيقة). اعمل كود جديد من الجهاز اللي فيه شغلك.','err');
     else say('الكود مش موجود. اتأكد من الحروف وجرب تاني.','err');
   },function(){ say('الكود مش موجود. اتأكد من الحروف وجرب تاني.','err') });
 }
