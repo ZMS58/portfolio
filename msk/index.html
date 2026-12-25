@@ -267,34 +267,25 @@ main textarea.tw{flex:none;width:100%;min-width:0;height:8.6mm;min-height:0;over
 #bar.phone #barStat,#bar.compact #barStat{padding:6px 10px 6px}
 #bar.phone.mopen #barMenu,#bar.compact.mopen #barMenu{padding-bottom:10px}
 </style><style id="rot-xl">
-/* ---- rotate control on a photo: two round buttons, the same size and behaviour as the delete button ---- */
-.ph .rl,.ph .rr{position:absolute;bottom:2px;width:18px;height:18px;border:0;border-radius:50%;
+/* ---- rotate a photo: one round button, the same size and behaviour as the delete button ---- */
+.ph .rot{position:absolute;left:2px;bottom:2px;width:18px;height:18px;border:0;border-radius:50%;
   background:rgba(24,48,96,.92);color:#fff;font:12px/18px Arial;padding:0;cursor:pointer;z-index:3;
-  box-shadow:0 0 0 1px rgba(255,255,255,.55)}
-.ph .rl{left:2px}
-.ph .rr{left:23px}
-.ph .rl,.ph .rr{transform:scale(min(var(--u)*1.66,3.4));transform-origin:bottom left}
-.ph .rl:active,.ph .rr:active{background:rgba(24,48,96,1)}
-@media print{.ph .rl,.ph .rr{display:none!important}}
-html.pdf .ph .rl,html.pdf .ph .rr{display:none!important}
-/* ---- the three sections moved to the end: one card per page, bigger fields ---- */
-.card.xl .ch{font-size:14pt}
-.card.xl .kick{font-size:10.5pt}
-.card.xl .f b{font-size:10.5pt}
-.card.xl .f input{height:12mm;font-size:15pt}
-.card.xl .f textarea,.card.xl textarea,.card.xl textarea.tw{font-size:15pt}
-.card.xl textarea.tw{height:12mm}
-.card.xl .cb{grid-template-columns:1fr 72mm;gap:4mm}
-.card.xl .ib .lb{font-size:11pt}
-/* ---- rotate on the fill-form thumbnails (phone) ---- */
-.fmthumb button.rot{top:auto;right:auto;bottom:0;width:24px;height:22px;border-radius:0;
+  box-shadow:0 0 0 1px rgba(255,255,255,.55);
+  transform:scale(min(var(--u)*1.66,3.4));transform-origin:bottom left}
+.ph .rot:active{background:rgba(24,48,96,1)}
+@media print{.ph .rot{display:none!important}}
+html.pdf .ph .rot{display:none!important}
+/* ---- lectures, practical and flipped: the photo box sits under the fields, full width, with more room ---- */
+.card.xl .cb{display:flex;flex-direction:column;gap:3mm}
+.card.xl .fl{flex:0 0 auto}
+.card.xl .f.g{flex:0 0 auto}
+.card.xl .f.g textarea{height:30mm}
+.card.xl .cb .ib{flex:1 1 auto;width:100%;min-height:0}
+/* ---- the same rotate button on the fill-form thumbnails (phone) ---- */
+.fmthumb button.rot{top:auto;right:auto;bottom:0;left:0;width:24px;height:22px;border-radius:0;
   background:rgba(24,48,96,.88);color:#fff;font:13px/22px Arial}
-.fmthumb button.rl{left:0;border-radius:0 3px 0 0}
-.fmthumb button.rr{left:24px;border-radius:3px 0 0 0}
-#fmBody .fmthumb button.rot{top:auto;right:auto;bottom:0;height:22px;border-radius:0;
+#fmBody .fmthumb button.rot{top:auto;right:auto;bottom:0;left:0;height:22px;border-radius:0;
   background:var(--hx-band);color:var(--hx-onband);opacity:.94}
-#fmBody .fmthumb button.rl{left:0}
-#fmBody .fmthumb button.rr{left:24px}
 #fmBody .fmthumb button.rot:hover{background:var(--hx-gold);color:#131313}
 </style>
 </head><body><div id="bar"><a id="bHome" href="../" title="Back to the homepage · الرئيسية"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.6 12 3.2l9 7.4M5.6 9.6V21h12.8V9.6"/></svg><span class="hl">Home</span></a><div class="pg"><span id="pt">0 / 0 cards filled (0%)</span><span id="ptc">0/0 · 0%</span><div class="trk"><i id="pf"></i></div></div><button id="bPdf" type="button" title="Save the portfolio as a PDF">Save PDF</button><button id="bDocx" type="button" title="Save a fixed-layout Word document that matches the PDF">Save Word</button><button id="bReset" type="button" title="Reset every entry">Reset</button><button id="bMenu" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="barMenu" aria-label="More options" title="More options"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg></button><div id="barMenu" role="menu"><div class="mm-head">More</div><div class="mm-body"></div></div></div>
@@ -408,7 +399,7 @@ function readImg(file){
 }
 function addPhoto(ib,src,nat){
   var d=document.createElement('div');d.className='ph'+(nat?' fit nat':'');d.style.zIndex=++Z;
-  d.innerHTML='<img alt="" draggable="false"><button class="x" type="button" title="Delete image">\u2715</button><button class="rl" type="button" title="Rotate left">\u21ba</button><button class="rr" type="button" title="Rotate right">\u21bb</button><i class="rz"></i>';
+  d.innerHTML='<img alt="" draggable="false"><button class="x" type="button" title="Delete image">\u2715</button><button class="rot" type="button" title="Rotate 90 degrees">\u21bb</button><i class="rz"></i>';
   d.firstChild.src=src;
   if(nat&&nat.w>0&&nat.h>0){d.setAttribute('data-nw',nat.w);d.setAttribute('data-nh',nat.h)}
   $('.area',ib).appendChild(d);
@@ -460,7 +451,6 @@ function rotatePhoto(ph,dir){
     if(!d||d.length<100)return;
     img.src=d;
     if(manual){
-      /* a photo the student placed by hand keeps its size: only the frame turns with the picture */
       if(ar&&ar.width>0&&ar.height>0&&W>0&&H>0){
         var cx=(L+W/2)/100*ar.width,cy=(T+H/2)/100*ar.height;
         var bw=H/100*ar.height,bh=W/100*ar.width;
@@ -471,8 +461,6 @@ function rotatePhoto(ph,dir){
         ph.style.width=pw+'%';ph.style.height=phh+'%';
       }
     }else{
-      /* an auto-placed photo keeps its own proportions inside its cell, so the upright picture is
-         never squashed into the old sideways frame */
       ph.classList.add('fit');ph.classList.add('nat');
       ph.setAttribute('data-nw',nw);ph.setAttribute('data-nh',nh);
       if(ib)layout(ib,false);
@@ -485,14 +473,14 @@ function rotatePhoto(ph,dir){
 window.__pfRotate=rotatePhoto;
 document.addEventListener('click',function(e){
   var t=e.target;
-  if(t.closest('.ph .rl')||t.closest('.ph .rr')){var phR=t.closest('.ph');rotatePhoto(phR,t.closest('.rl')?-1:1);return}
+  if(t.closest('.ph .rot')){rotatePhoto(t.closest('.ph'),1);return}
   if(t.closest('.add')){var ib0=t.closest('.ib'),fi0=$('input[type=file]',ib0);if(fi0){fi0.removeAttribute('data-from');fi0.click()}return}
   if(t.closest('.eq')){var ibq=t.closest('.ib');$$('.ph',ibq).forEach(function(p){p.classList.remove('nat');p.removeAttribute('data-manual')});layout(ibq,true);return}
   if(t.closest('.ph .x')){var ib=t.closest('.ib');t.closest('.ph').remove();layout(ib);progress()}
 });
 var st=null;
 document.addEventListener('pointerdown',function(e){
-  var ph=e.target.closest&&e.target.closest('.ph');if(!ph||e.target.closest('.x,.rl,.rr'))return;
+  var ph=e.target.closest&&e.target.closest('.ph');if(!ph||e.target.closest('.x,.rot'))return;
   var a=ph.parentNode,r=a.getBoundingClientRect(),mode=e.target.classList.contains('rz')?'rz':'mv';
   ph.style.zIndex=++Z;ph.setPointerCapture(e.pointerId);
   st={ph:ph,mode:mode,x:e.clientX,y:e.clientY,l:parseFloat(ph.style.left),t:parseFloat(ph.style.top),w:parseFloat(ph.style.width),h:parseFloat(ph.style.height),aw:r.width,ah:r.height};
@@ -924,7 +912,7 @@ window.addEventListener('load',init);init();
   var KEY='zms_portfolio_v1:'+location.pathname;
   var SUMKEY='zms_portfolio_summary:'+location.pathname;
   var DB_NAME='zms_portfolio_photos', DB_STORE='photos', DB_INDEX='k';
-  var PH_HTML='<img alt="" draggable="false"><button class="x" type="button" title="Delete image">\u2715</button><button class="rl" type="button" title="Rotate left">\u21ba</button><button class="rr" type="button" title="Rotate right">\u21bb</button><i class="rz"></i>';
+  var PH_HTML='<img alt="" draggable="false"><button class="x" type="button" title="Delete image">\u2715</button><button class="rot" type="button" title="Rotate 90 degrees">\u21bb</button><i class="rz"></i>';
   var bar=document.getElementById('bar');
   var st=document.createElement('span');
   st.id='barStat';
@@ -1437,6 +1425,9 @@ function refreshThumbs(b){
       setTimeout(function(){refreshThumbs(b)},80);
     });
     d.appendChild(im);
+    var rb=mk('button','rot','\u21bb'); rb.type='button'; rb.title='Rotate 90 degrees';
+    rb.addEventListener('click',function(e){ e.stopPropagation(); if(window.__pfRotate) window.__pfRotate(ph,1); setTimeout(function(){refreshThumbs(b)},260) });
+    d.appendChild(rb);
     d.appendChild(x);
     b.thumbs.appendChild(d);
   });

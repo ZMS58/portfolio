@@ -267,40 +267,39 @@ main textarea.tw{flex:none;width:100%;min-width:0;height:8.6mm;min-height:0;over
 #bar.phone #barStat,#bar.compact #barStat{padding:6px 10px 6px}
 #bar.phone.mopen #barMenu,#bar.compact.mopen #barMenu{padding-bottom:10px}
 </style><style id="rot-xl">
-/* ---- rotate control on a photo: two round buttons, the same size and behaviour as the delete button ---- */
-.ph .rl,.ph .rr{position:absolute;bottom:2px;width:18px;height:18px;border:0;border-radius:50%;
+/* ---- rotate a photo: one round button, the same size and behaviour as the delete button ---- */
+.ph .rot{position:absolute;left:2px;bottom:2px;width:18px;height:18px;border:0;border-radius:50%;
   background:rgba(24,48,96,.92);color:#fff;font:12px/18px Arial;padding:0;cursor:pointer;z-index:3;
-  box-shadow:0 0 0 1px rgba(255,255,255,.55)}
-.ph .rl{left:2px}
-.ph .rr{left:23px}
-.ph .rl,.ph .rr{transform:scale(min(var(--u)*1.66,3.4));transform-origin:bottom left}
-.ph .rl:active,.ph .rr:active{background:rgba(24,48,96,1)}
-@media print{.ph .rl,.ph .rr{display:none!important}}
-html.pdf .ph .rl,html.pdf .ph .rr{display:none!important}
-/* ---- the three sections moved to the end: one card per page, bigger fields ---- */
-.card.xl .ch{font-size:14pt}
-.card.xl .kick{font-size:10.5pt}
-.card.xl .f b{font-size:10.5pt}
-.card.xl .f input{height:12mm;font-size:15pt}
-.card.xl .f textarea,.card.xl textarea,.card.xl textarea.tw{font-size:15pt}
-.card.xl textarea.tw{height:12mm}
-.card.xl .cb{grid-template-columns:1fr 72mm;gap:4mm}
-.card.xl .ib .lb{font-size:11pt}
-/* ---- rotate on the fill-form thumbnails (phone) ---- */
-.fmthumb button.rot{top:auto;right:auto;bottom:0;width:24px;height:22px;border-radius:0;
+  box-shadow:0 0 0 1px rgba(255,255,255,.55);
+  transform:scale(min(var(--u)*1.66,3.4));transform-origin:bottom left}
+.ph .rot:active{background:rgba(24,48,96,1)}
+@media print{.ph .rot{display:none!important}}
+html.pdf .ph .rot{display:none!important}
+/* ---- lectures, practical and flipped: the photo box sits under the fields, full width, with more room ---- */
+.card.xl .cb{display:flex;flex-direction:column;gap:3mm}
+.card.xl .fl{flex:0 0 auto}
+.card.xl .f.g{flex:0 0 auto}
+.card.xl .f.g textarea{height:30mm}
+.card.xl .cb .ib{flex:1 1 auto;width:100%;min-height:0}
+/* ---- the same rotate button on the fill-form thumbnails (phone) ---- */
+.fmthumb button.rot{top:auto;right:auto;bottom:0;left:0;width:24px;height:22px;border-radius:0;
   background:rgba(24,48,96,.88);color:#fff;font:13px/22px Arial}
-.fmthumb button.rl{left:0;border-radius:0 3px 0 0}
-.fmthumb button.rr{left:24px;border-radius:3px 0 0 0}
-#fmBody .fmthumb button.rot{top:auto;right:auto;bottom:0;height:22px;border-radius:0;
+#fmBody .fmthumb button.rot{top:auto;right:auto;bottom:0;left:0;height:22px;border-radius:0;
   background:var(--hx-band);color:var(--hx-onband);opacity:.94}
-#fmBody .fmthumb button.rl{left:0}
-#fmBody .fmthumb button.rr{left:24px}
 #fmBody .fmthumb button.rot:hover{background:var(--hx-gold);color:#131313}
 </style>
 </head><body><div id="bar"><a id="bHome" href="../" title="Back to the homepage · الرئيسية"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.6 12 3.2l9 7.4M5.6 9.6V21h12.8V9.6"/></svg><span class="hl">Home</span></a><div class="pg"><span id="pt">0 / 0 cards filled (0%)</span><span id="ptc">0/0 · 0%</span><div class="trk"><i id="pf"></i></div></div><button id="bPdf" type="button" title="Save the portfolio as a PDF">Save PDF</button><button id="bDocx" type="button" title="Save a fixed-layout Word document that matches the PDF">Save Word</button><button id="bReset" type="button" title="Reset every entry">Reset</button><button id="bMenu" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="barMenu" aria-label="More options" title="More options"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg></button><div id="barMenu" role="menu"><div class="mm-head">More</div><div class="mm-body"></div></div></div>
 <main>
 <section class="page cover"><div class="lh"><div class="lg"></div></div><div class="ct"><div class="ttl"><h1>Undergraduate Zagazig medical student portfolio 2026–2027</h1><p>(2023 bylaw)</p></div><div class="ill"></div><div class="det"><div class="r"><b>Student name:</b><input type="text" dir="auto" value="" data-def=""></div><div class="r"><b>Group:</b><input type="text" dir="auto" value="" data-def=""></div><div class="r"><b>Phase:</b><input class="s" type="text" dir="auto" value="I" data-def="I"><b>Semester:</b><input class="s" type="text" dir="auto" value="S3" data-def="S3"></div><div class="r"><b>Module:</b><input type="text" dir="auto" value="Nervous &amp; Behaviour System" data-def="Nervous &amp; Behaviour System"></div><div class="r"><b>Mentor name:</b><input type="text" dir="auto" value="" data-def=""></div></div></div></section>
-<section class="page big"><div class="lh"><div class="lg"></div></div><div class="pc"><h2 class="hd">The Objectives of the student portfolio:</h2><ol class="obj"><li>Provide documented evidence of students’ participation and engagement in practical and educational activities conducted under faculty supervision.</li><li>Support directed self-learning through structured academic tasks and learning activities assigned by faculty and documented within the portfolio.</li><li>Promote self-directed learning by encouraging students to undertake independent learning activities and provide evidence of their learning and achievements.</li><li>Develop reflective learning skills through structured self-reflection on students’ performance, learning experiences, strengths, and areas for improvement, supporting professional growth and lifelong learning.</li><li>Document formative feedback and selected graded components to support monitoring of students’ progress and achievement of the intended learning outcomes.</li></ol><div class="sec"><h2 class="hd"><u>Evidence of Learning Activities</u> <span class="mk" style="font-size:17pt">(2.25 marks)</span></h2></div></div></section>
+<section class="page big"><div class="lh"><div class="lg"></div></div><div class="pc"><h2 class="hd">The Objectives of the student portfolio:</h2><ol class="obj"><li>Provide documented evidence of students’ participation and engagement in practical and educational activities conducted under faculty supervision.</li><li>Support directed self-learning through structured academic tasks and learning activities assigned by faculty and documented within the portfolio.</li><li>Promote self-directed learning by encouraging students to undertake independent learning activities and provide evidence of their learning and achievements.</li><li>Develop reflective learning skills through structured self-reflection on students’ performance, learning experiences, strengths, and areas for improvement, supporting professional growth and lifelong learning.</li><li>Document formative feedback and selected graded components to support monitoring of students’ progress and achievement of the intended learning outcomes.</li></ol><div class="sec"><h2 class="hd"><u>Evidence of Learning Activities</u> <span class="mk" style="font-size:17pt">(2.25 marks)</span></h2></div><p class="tx" style="font-size:13.5pt;line-height:1.4"><b>1-Students are required to upload one quiz or assignment completed during the lectures of each speciality, as evidence of their participation and learning.</b></p></div></section>
+<section class="page"><div class="lh"><div class="lg"></div></div><div class="pc"><div class="card xl" data-cid="lec1"><div class="kick">Anatomy lecture</div><div class="ch"><span>Anatomy</span><span class="mk">(0.25 mark)</span></div><div class="cb"><div class="fl"><label class="f"><b>1. Title of the Lecture</b><input dir="auto" type="text" value=""/></label><label class="f"><b>2. Date of attendance</b><input dir="auto" type="text" value=""/></label><label class="f g"><b>3. Brief description of the session content</b><textarea dir="auto"></textarea></label><label class="f g"><b>4. What did you learn from this session?</b><textarea dir="auto"></textarea></label></div><div class="ib" style="--ar:.42"><span class="lb">quiz</span><div class="area"></div><div class="tools"><button class="add" type="button">＋ Add image</button><button class="eq" type="button">Equalize</button></div><input accept="image/*" hidden="" multiple="" type="file"/></div></div></div></div></section>
+<section class="page"><div class="lh"><div class="lg"></div></div><div class="pc"><div class="card xl" data-cid="lec2"><div class="ch"><span>Physiology</span><span class="mk">(0.25 mark)</span></div><div class="cb"><div class="fl"><label class="f"><b>1. Title of the Lecture</b><input dir="auto" type="text" value=""/></label><label class="f"><b>2. Date of attendance</b><input dir="auto" type="text" value=""/></label><label class="f g"><b>3. Brief description of the session content</b><textarea dir="auto"></textarea></label><label class="f g"><b>4. What did you learn from this session?</b><textarea dir="auto"></textarea></label></div><div class="ib" style="--ar:.42"><span class="lb">quiz</span><div class="area"></div><div class="tools"><button class="add" type="button">＋ Add image</button><button class="eq" type="button">Equalize</button></div><input accept="image/*" hidden="" multiple="" type="file"/></div></div></div></div></section>
+<section class="page"><div class="lh"><div class="lg"></div></div><div class="pc"><div class="card xl" data-cid="lec3"><div class="ch"><span>Histology</span><span class="mk">(0.25 mark)</span></div><div class="cb"><div class="fl"><label class="f"><b>1. Title of the Lecture</b><input dir="auto" type="text" value=""/></label><label class="f"><b>2. Date of attendance</b><input dir="auto" type="text" value=""/></label><label class="f g"><b>3. Brief description of the session content</b><textarea dir="auto"></textarea></label><label class="f g"><b>4. What did you learn from this session?</b><textarea dir="auto"></textarea></label></div><div class="ib" style="--ar:.42"><span class="lb">Quiz</span><div class="area"></div><div class="tools"><button class="add" type="button">＋ Add image</button><button class="eq" type="button">Equalize</button></div><input accept="image/*" hidden="" multiple="" type="file"/></div></div></div></div></section>
+<section class="page"><div class="lh"><div class="lg"></div></div><div class="pc"><div class="band"><p class="tx"><b>– Students are required to select one practical session from each subject (e.g., Anatomy, Physiology, Histology, Biochemistry) and document it as follows:</b></p></div><div class="card xl" data-cid="pr1"><div class="ch"><span>Anatomy</span><span class="mk">(0.25 mark)</span></div><div class="cb"><div class="fl"><label class="f"><b>5. Title of the practical session</b><input dir="auto" type="text" value=""/></label><label class="f"><b>6. Date of attendance</b><input dir="auto" type="text" value=""/></label><label class="f g"><b>7. Brief description of the session content</b><textarea dir="auto"></textarea></label><label class="f g"><b>8. What did you learn from this session?</b><textarea dir="auto"></textarea></label></div><div class="ib" style="--ar:.42"><span class="lb"></span><div class="area"></div><div class="tools"><button class="add" type="button">＋ Add image</button><button class="eq" type="button">Equalize</button></div><input accept="image/*" hidden="" multiple="" type="file"/></div></div></div></div></section>
+<section class="page"><div class="lh"><div class="lg"></div></div><div class="pc"><div class="card xl" data-cid="pr2"><div class="ch"><span>Physiology</span><span class="mk">(0.25 mark)</span></div><div class="cb"><div class="fl"><label class="f"><b>5. Title of the practical session</b><input dir="auto" type="text" value=""/></label><label class="f"><b>6. Date of attendance</b><input dir="auto" type="text" value=""/></label><label class="f g"><b>7. Brief description of the session content</b><textarea dir="auto"></textarea></label><label class="f g"><b>8. What did you learn from this session?</b><textarea dir="auto"></textarea></label></div><div class="ib" style="--ar:.42"><span class="lb"></span><div class="area"></div><div class="tools"><button class="add" type="button">＋ Add image</button><button class="eq" type="button">Equalize</button></div><input accept="image/*" hidden="" multiple="" type="file"/></div></div></div></div></section>
+<section class="page"><div class="lh"><div class="lg"></div></div><div class="pc"><div class="card xl" data-cid="pr3"><div class="ch"><span>Histology</span><span class="mk">(0.25 mark)</span></div><div class="cb"><div class="fl"><label class="f"><b>5. Title of the practical session</b><input dir="auto" type="text" value=""/></label><label class="f"><b>6. Date of attendance</b><input dir="auto" type="text" value=""/></label><label class="f g"><b>7. Brief description of the session content</b><textarea dir="auto"></textarea></label><label class="f g"><b>8. What did you learn from this session?</b><textarea dir="auto"></textarea></label></div><div class="ib" style="--ar:.42"><span class="lb"></span><div class="area"></div><div class="tools"><button class="add" type="button">＋ Add image</button><button class="eq" type="button">Equalize</button></div><input accept="image/*" hidden="" multiple="" type="file"/></div></div></div></div></section>
+<section class="page"><div class="lh"><div class="lg"></div></div><div class="pc"><p class="tx" style="font-size:11.5pt"><b>9- Students must provide evidence of attendance and active participation in the Flipped Classroom session, including submission of the discussed clinical case with its structured questions and answers 👇. <span class="mk">(0.5 mark)</span></b></p><div class="card xl" data-cid="fl1"><div class="ch"><span>1-Flipped session title:</span><span class="mk">(0.25 mark)</span></div><label class="f"><b></b><input dir="auto" type="text" value=""/></label><div class="ib" style="--ar:1.5"><span class="lb"></span><div class="area"></div><div class="tools"><button class="add" type="button">＋ Add image</button><button class="eq" type="button">Equalize</button></div><input accept="image/*" hidden="" multiple="" type="file"/></div></div></div></section>
+<section class="page"><div class="lh"><div class="lg"></div></div><div class="pc"><div class="card xl" data-cid="fl2"><div class="ch"><span>2-Flipped session title:</span><span class="mk">(0.25 mark)</span></div><label class="f"><b></b><input dir="auto" type="text" value=""/></label><div class="ib" style="--ar:1.5"><span class="lb"></span><div class="area"></div><div class="tools"><button class="add" type="button">＋ Add image</button><button class="eq" type="button">Equalize</button></div><input accept="image/*" hidden="" multiple="" type="file"/></div></div></div></section>
 <section class="page "><div class="lh"><div class="lg"></div></div><div class="pc"><p class="tx" style="font-size:11.5pt"><b>3-Students must submit documented evidence of their participation in the Team-Based Learning (TBL) <span class="mk">(0.25 mark)</span>:</b></p><p class="tx"><b>-Team Application component (T APP). This should include the completed case sheet discussed during the session, signed by the responsible faculty member, with the awarded grade clearly indicated 👇.</b></p><div class="card" data-cid="tbl" style="flex:1"><div class="ch" style="font-size:10.5pt">-Please enter your I Rat score in the designated box</div><label class="f inl"><b>I-RAT score</b><input type="text" dir="auto" value=""></label><div class="ib " style="--ar:.75"><span class="lb"></span><div class="area"></div><div class="tools"><button type="button" class="add">＋ Add image</button><button type="button" class="eq">Equalize</button></div><input type="file" accept="image/*" multiple hidden></div></div></div></section>
 <section class="page "><div class="lh"><div class="lg"></div></div><div class="pc"><h2 class="hd s">3-Directed self-learning <span class="mk" style="font-size:14pt">(0.75 mark)</span>:</h2><h3 class="hd s" style="font-size:12.5pt;margin-top:1mm">A. Assignment</h3><div class="card" data-cid="as1" style="flex:1"><div class="ch"><span>a. Anatomy Assignment</span><span class="mk">(0.25 mark)</span>:</div><label class="f inl"><b>Title of the assignment:</b><input type="text" dir="auto" value=""></label><p class="tx"><b>Please upload a photo of your assignment sheet after it has been corrected and signed by the staff member, clearly showing your name and grade👇.</b></p><div class="ib " style="--ar:.75"><span class="lb"></span><div class="area"></div><div class="tools"><button type="button" class="add">＋ Add image</button><button type="button" class="eq">Equalize</button></div><input type="file" accept="image/*" multiple hidden></div></div></div></section>
 <section class="page "><div class="lh"><div class="lg"></div></div><div class="pc"><div class="card" data-cid="as2" style="flex:1"><div class="ch"><span>b. Physiology Assignment</span><span class="mk">(0.25 mark)</span>:</div><label class="f inl"><b>Title of the assignment:</b><input type="text" dir="auto" value=""></label><p class="tx"><b>Please upload a photo of your assignment sheet after it has been corrected and signed by the staff member, clearly showing your name and grade👇.</b></p><div class="ib " style="--ar:.75"><span class="lb"></span><div class="area"></div><div class="tools"><button type="button" class="add">＋ Add image</button><button type="button" class="eq">Equalize</button></div><input type="file" accept="image/*" multiple hidden></div></div></div></section>
@@ -313,30 +312,24 @@ html.pdf .ph .rl,html.pdf .ph .rr{display:none!important}
 <section class="page "><div class="lh"><div class="lg"></div></div><div class="pc"><h2 class="hd s">5- Reflective Practice <span class="mk" style="font-size:14pt">(1 mark)</span></h2><div class="refl" role="img" aria-label="Importance of Self Reflection"></div><div class="stack "><div class="card q" data-cid="rq1" data-textonly="1"><div class="ch"><span>1- What has gone well in this module?</span><span class="mk">0.25 mark</span></div><div class="qs">(Achievements, successes, and positive experiences)</div><textarea dir="auto"></textarea></div><div class="card q" data-cid="rq2" data-textonly="1"><div class="ch"><span>2- What has not gone well in this module?</span><span class="mk">(0.25 mark)</span></div><textarea dir="auto"></textarea></div></div></div></section>
 <section class="page "><div class="lh"><div class="lg"></div></div><div class="pc"><div class="stack p75"><div class="card q" data-cid="rq3" data-textonly="1"><div class="ch"><span>3- What will you do differently after that?</span><span class="mk">(0.25 mark)</span></div><textarea dir="auto"></textarea></div><div class="card q" data-cid="rq4" data-textonly="1"><div class="ch"><span>4- What do you need more of in your learning process?</span><span class="mk">(0.25 mark)</span></div><textarea dir="auto"></textarea></div></div></div></section>
 <section class="page last"><div class="lastimg" role="img" aria-label="Mentor feedback page"></div></section>
-<section class="page"><div class="lh"><div class="lg"></div></div><div class="pc"><p class="tx" style="font-size:13.5pt;line-height:1.4"><b>1-Students are required to upload one quiz or assignment completed during the lectures of each speciality, as evidence of their participation and learning.</b></p><div class="card xl" data-cid="lec1"><div class="kick">Anatomy lecture</div><div class="ch"><span>Anatomy</span><span class="mk">(0.25 mark)</span></div><div class="cb"><div class="fl"><label class="f"><b>1. Title of the Lecture</b><input dir="auto" type="text" value=""/></label><label class="f"><b>2. Date of attendance</b><input dir="auto" type="text" value=""/></label><label class="f g"><b>3. Brief description of the session content</b><textarea dir="auto"></textarea></label><label class="f g"><b>4. What did you learn from this session?</b><textarea dir="auto"></textarea></label></div><div class="ib" style="--ar:.42"><span class="lb">quiz</span><div class="area"></div><div class="tools"><button class="add" type="button">＋ Add image</button><button class="eq" type="button">Equalize</button></div><input accept="image/*" hidden="" multiple="" type="file"/></div></div></div></div></section>
-<section class="page"><div class="lh"><div class="lg"></div></div><div class="pc"><div class="card xl" data-cid="lec2"><div class="ch"><span>Physiology</span><span class="mk">(0.25 mark)</span></div><div class="cb"><div class="fl"><label class="f"><b>1. Title of the Lecture</b><input dir="auto" type="text" value=""/></label><label class="f"><b>2. Date of attendance</b><input dir="auto" type="text" value=""/></label><label class="f g"><b>3. Brief description of the session content</b><textarea dir="auto"></textarea></label><label class="f g"><b>4. What did you learn from this session?</b><textarea dir="auto"></textarea></label></div><div class="ib" style="--ar:.42"><span class="lb">quiz</span><div class="area"></div><div class="tools"><button class="add" type="button">＋ Add image</button><button class="eq" type="button">Equalize</button></div><input accept="image/*" hidden="" multiple="" type="file"/></div></div></div></div></section>
-<section class="page"><div class="lh"><div class="lg"></div></div><div class="pc"><div class="card xl" data-cid="lec3"><div class="ch"><span>Histology</span><span class="mk">(0.25 mark)</span></div><div class="cb"><div class="fl"><label class="f"><b>1. Title of the Lecture</b><input dir="auto" type="text" value=""/></label><label class="f"><b>2. Date of attendance</b><input dir="auto" type="text" value=""/></label><label class="f g"><b>3. Brief description of the session content</b><textarea dir="auto"></textarea></label><label class="f g"><b>4. What did you learn from this session?</b><textarea dir="auto"></textarea></label></div><div class="ib" style="--ar:.42"><span class="lb">Quiz</span><div class="area"></div><div class="tools"><button class="add" type="button">＋ Add image</button><button class="eq" type="button">Equalize</button></div><input accept="image/*" hidden="" multiple="" type="file"/></div></div></div></div></section>
-<section class="page"><div class="lh"><div class="lg"></div></div><div class="pc"><div class="band"><p class="tx"><b>– Students are required to select one practical session from each subject (e.g., Anatomy, Physiology, Histology, Biochemistry) and document it as follows:</b></p></div><div class="card xl" data-cid="pr1"><div class="ch"><span>Anatomy</span><span class="mk">(0.25 mark)</span></div><div class="cb"><div class="fl"><label class="f"><b>5. Title of the practical session</b><input dir="auto" type="text" value=""/></label><label class="f"><b>6. Date of attendance</b><input dir="auto" type="text" value=""/></label><label class="f g"><b>7. Brief description of the session content</b><textarea dir="auto"></textarea></label><label class="f g"><b>8. What did you learn from this session?</b><textarea dir="auto"></textarea></label></div><div class="ib" style="--ar:.42"><span class="lb"></span><div class="area"></div><div class="tools"><button class="add" type="button">＋ Add image</button><button class="eq" type="button">Equalize</button></div><input accept="image/*" hidden="" multiple="" type="file"/></div></div></div></div></section>
-<section class="page"><div class="lh"><div class="lg"></div></div><div class="pc"><div class="card xl" data-cid="pr2"><div class="ch"><span>Physiology</span><span class="mk">(0.25 mark)</span></div><div class="cb"><div class="fl"><label class="f"><b>5. Title of the practical session</b><input dir="auto" type="text" value=""/></label><label class="f"><b>6. Date of attendance</b><input dir="auto" type="text" value=""/></label><label class="f g"><b>7. Brief description of the session content</b><textarea dir="auto"></textarea></label><label class="f g"><b>8. What did you learn from this session?</b><textarea dir="auto"></textarea></label></div><div class="ib" style="--ar:.42"><span class="lb"></span><div class="area"></div><div class="tools"><button class="add" type="button">＋ Add image</button><button class="eq" type="button">Equalize</button></div><input accept="image/*" hidden="" multiple="" type="file"/></div></div></div></div></section>
-<section class="page"><div class="lh"><div class="lg"></div></div><div class="pc"><div class="card xl" data-cid="pr3"><div class="ch"><span>Histology</span><span class="mk">(0.25 mark)</span></div><div class="cb"><div class="fl"><label class="f"><b>5. Title of the practical session</b><input dir="auto" type="text" value=""/></label><label class="f"><b>6. Date of attendance</b><input dir="auto" type="text" value=""/></label><label class="f g"><b>7. Brief description of the session content</b><textarea dir="auto"></textarea></label><label class="f g"><b>8. What did you learn from this session?</b><textarea dir="auto"></textarea></label></div><div class="ib" style="--ar:.42"><span class="lb"></span><div class="area"></div><div class="tools"><button class="add" type="button">＋ Add image</button><button class="eq" type="button">Equalize</button></div><input accept="image/*" hidden="" multiple="" type="file"/></div></div></div></div></section>
-<section class="page"><div class="lh"><div class="lg"></div></div><div class="pc"><p class="tx" style="font-size:11.5pt"><b>9- Students must provide evidence of attendance and active participation in the Flipped Classroom session, including submission of the discussed clinical case with its structured questions and answers 👇. <span class="mk">(0.5 mark)</span></b></p><div class="card xl" data-cid="fl1"><div class="ch"><span>1-Flipped session title:</span><span class="mk">(0.25 mark)</span></div><label class="f"><b></b><input dir="auto" type="text" value=""/></label><div class="ib" style="--ar:1.5"><span class="lb"></span><div class="area"></div><div class="tools"><button class="add" type="button">＋ Add image</button><button class="eq" type="button">Equalize</button></div><input accept="image/*" hidden="" multiple="" type="file"/></div></div></div></section>
-<section class="page"><div class="lh"><div class="lg"></div></div><div class="pc"><div class="card xl" data-cid="fl2"><div class="ch"><span>2-Flipped session title:</span><span class="mk">(0.25 mark)</span></div><label class="f"><b></b><input dir="auto" type="text" value=""/></label><div class="ib" style="--ar:1.5"><span class="lb"></span><div class="area"></div><div class="tools"><button class="add" type="button">＋ Add image</button><button class="eq" type="button">Equalize</button></div><input accept="image/*" hidden="" multiple="" type="file"/></div></div></div></section>
 </main>
 <script id="layout-mig">
-/* one-time move of saved answers after the form was reorganised (Dec 25 2026):
-   index i of the old layout becomes index M[i] of the new one, for every typed field
-   (t), every free text box (a) and every photo box (ib). */
+/* drafts saved while the three sections sat at the end (layout 2) are moved back to
+   their original places (layout 3). A draft from before that change carries no marker
+   and is already in the original order, so nothing moves for it. */
 (function(){
-  var M={"t":[0,1,2,3,4,5,18,19,20,21,22,23,24,25,26,27,28,29,30,31,6,7,8,9,10,11,12,13,14,15,16,17],"a":[7,8,9,10,11,12,13,14,15,16,17,18,0,1,2,3,4,5,6],"ib":[12,13,14,15,16,17,18,19,0,1,2,3,4,5,6,7,8,9,10,11]};
+  var M={"t":[0,1,2,3,4,5,20,21,22,23,24,25,26,27,28,29,30,31,6,7,8,9,10,11,12,13,14,15,16,17,18,19],"a":[12,13,14,15,16,17,18,0,1,2,3,4,5,6,7,8,9,10,11],"ib":[8,9,10,11,12,13,14,15,16,17,18,19,0,1,2,3,4,5,6,7]};
   function remap(arr,map){var o=[],i,j;for(i=0;i<arr.length;i++){j=map[i];if(j!=null&&j>=0)o[j]=arr[i]}return o}
   window.__pfMigrate=function(d,photos,mark){
-    if(!d||d.o===2)return false;
-    d.t=remap(d.t||[],M.t);d.a=remap(d.a||[],M.a);
-    var ph={},src=d.ph||{},k;
-    for(k in src){ if(!src.hasOwnProperty(k))continue; var j=M.ib[+k]; if(j==null)continue; ph[j]=src[k] }
-    d.ph=ph;
-    if(photos&&photos.length){ for(var i=0;i<photos.length;i++){ var p=photos[i], jj=M.ib[p.ib]; if(jj!=null)p.ib=jj } }
-    if(mark!==false)d.o=2;
+    if(!d||d.o===3)return false;
+    if(d.o===2){
+      d.t=remap(d.t||[],M.t);d.a=remap(d.a||[],M.a);
+      var ph={},src=d.ph||{},k;
+      for(k in src){ if(!src.hasOwnProperty(k))continue; var j=M.ib[+k]; if(j==null)continue; ph[j]=src[k] }
+      d.ph=ph;
+      if(photos&&photos.length){ for(var i=0;i<photos.length;i++){ var p=photos[i], jj=M.ib[p.ib]; if(jj!=null)p.ib=jj } }
+    }
+    if(mark!==false)d.o=3;
     return true;
   };
   window.__pfMigIB=function(i){var j=M.ib[i];return j==null?i:j};
@@ -452,7 +445,7 @@ function readImg(file){
 }
 function addPhoto(ib,src,nat){
   var d=document.createElement('div');d.className='ph'+(nat?' fit nat':'');d.style.zIndex=++Z;
-  d.innerHTML='<img alt="" draggable="false"><button class="x" type="button" title="Delete image">\u2715</button><button class="rl" type="button" title="Rotate left">\u21ba</button><button class="rr" type="button" title="Rotate right">\u21bb</button><i class="rz"></i>';
+  d.innerHTML='<img alt="" draggable="false"><button class="x" type="button" title="Delete image">\u2715</button><button class="rot" type="button" title="Rotate 90 degrees">\u21bb</button><i class="rz"></i>';
   d.firstChild.src=src;
   if(nat&&nat.w>0&&nat.h>0){d.setAttribute('data-nw',nat.w);d.setAttribute('data-nh',nat.h)}
   $('.area',ib).appendChild(d);
@@ -504,7 +497,6 @@ function rotatePhoto(ph,dir){
     if(!d||d.length<100)return;
     img.src=d;
     if(manual){
-      /* a photo the student placed by hand keeps its size: only the frame turns with the picture */
       if(ar&&ar.width>0&&ar.height>0&&W>0&&H>0){
         var cx=(L+W/2)/100*ar.width,cy=(T+H/2)/100*ar.height;
         var bw=H/100*ar.height,bh=W/100*ar.width;
@@ -515,8 +507,6 @@ function rotatePhoto(ph,dir){
         ph.style.width=pw+'%';ph.style.height=phh+'%';
       }
     }else{
-      /* an auto-placed photo keeps its own proportions inside its cell, so the upright picture is
-         never squashed into the old sideways frame */
       ph.classList.add('fit');ph.classList.add('nat');
       ph.setAttribute('data-nw',nw);ph.setAttribute('data-nh',nh);
       if(ib)layout(ib,false);
@@ -529,14 +519,14 @@ function rotatePhoto(ph,dir){
 window.__pfRotate=rotatePhoto;
 document.addEventListener('click',function(e){
   var t=e.target;
-  if(t.closest('.ph .rl')||t.closest('.ph .rr')){var phR=t.closest('.ph');rotatePhoto(phR,t.closest('.rl')?-1:1);return}
+  if(t.closest('.ph .rot')){rotatePhoto(t.closest('.ph'),1);return}
   if(t.closest('.add')){var ib0=t.closest('.ib'),fi0=$('input[type=file]',ib0);if(fi0){fi0.removeAttribute('data-from');fi0.click()}return}
   if(t.closest('.eq')){var ibq=t.closest('.ib');$$('.ph',ibq).forEach(function(p){p.classList.remove('nat');p.removeAttribute('data-manual')});layout(ibq,true);return}
   if(t.closest('.ph .x')){var ib=t.closest('.ib');t.closest('.ph').remove();layout(ib);progress()}
 });
 var st=null;
 document.addEventListener('pointerdown',function(e){
-  var ph=e.target.closest&&e.target.closest('.ph');if(!ph||e.target.closest('.x,.rl,.rr'))return;
+  var ph=e.target.closest&&e.target.closest('.ph');if(!ph||e.target.closest('.x,.rot'))return;
   var a=ph.parentNode,r=a.getBoundingClientRect(),mode=e.target.classList.contains('rz')?'rz':'mv';
   ph.style.zIndex=++Z;ph.setPointerCapture(e.pointerId);
   st={ph:ph,mode:mode,x:e.clientX,y:e.clientY,l:parseFloat(ph.style.left),t:parseFloat(ph.style.top),w:parseFloat(ph.style.width),h:parseFloat(ph.style.height),aw:r.width,ah:r.height};
@@ -968,7 +958,7 @@ window.addEventListener('load',init);init();
   var KEY='zms_portfolio_v1:'+location.pathname;
   var SUMKEY='zms_portfolio_summary:'+location.pathname;
   var DB_NAME='zms_portfolio_photos', DB_STORE='photos', DB_INDEX='k';
-  var PH_HTML='<img alt="" draggable="false"><button class="x" type="button" title="Delete image">\u2715</button><button class="rl" type="button" title="Rotate left">\u21ba</button><button class="rr" type="button" title="Rotate right">\u21bb</button><i class="rz"></i>';
+  var PH_HTML='<img alt="" draggable="false"><button class="x" type="button" title="Delete image">\u2715</button><button class="rot" type="button" title="Rotate 90 degrees">\u21bb</button><i class="rz"></i>';
   var bar=document.getElementById('bar');
   var st=document.createElement('span');
   st.id='barStat';
@@ -977,7 +967,7 @@ window.addEventListener('load',init);init();
   function ibs(){ return Array.prototype.slice.call(document.querySelectorAll('.ib')) }
   function $all(s,r){ return Array.prototype.slice.call((r||document).querySelectorAll(s)) }
   function collect(){
-    var d={v:2,o:2,t:[],a:[],c:{},ph:{}};
+    var d={v:2,o:3,t:[],a:[],c:{},ph:{}};
     $all('main input[type=text],main textarea.tw').forEach(function(i){d.t.push(i.value)});
     $all('main textarea:not(.tw)').forEach(function(t){d.a.push(t.value)});
     var cb=document.getElementById('cB'), ci=document.getElementById('cI');
@@ -994,7 +984,7 @@ window.addEventListener('load',init);init();
   }
   /* same payload with the heavy data URLs taken out (placement kept) */
   function strip(d){
-    var o={v:2,o:(d.o||2),t:d.t,a:d.a,c:d.c,ph:{}};
+    var o={v:2,o:(d.o||3),t:d.t,a:d.a,c:d.c,ph:{}};
     Object.keys(d.ph).forEach(function(k){
       o.ph[k]=d.ph[k].map(function(p){var x={l:p.l,t:p.t,w:p.w,h:p.h,z:p.z,m:p.m||0};if(typeof p.f!=='undefined')x.f=p.f;if(typeof p.n!=='undefined')x.n=p.n;return x});
     });
@@ -1207,9 +1197,9 @@ window.addEventListener('load',init);init();
     try{ raw=localStorage.getItem(KEY) }catch(e){ raw=null }
     if(raw){ try{ d=JSON.parse(raw) }catch(e){ d=null } }
     if(!d) d={v:2,t:[],a:[],c:{},ph:{}};
-    /* a save made before the form was reorganised carries the fields in the old order:
-       put every answer and every photo back on its own field before anything is restored */
-    var needMig=(d.o!==2)&&!!((d.t&&d.t.length)||(d.a&&d.a.length)||(d.ph&&Object.keys(d.ph).length));
+    /* a draft saved while the lectures/practical/flipped sections sat at the end of the form
+       carries those answers at their moved positions: put them back before restoring */
+    var needMig=(d.o===2);
     if(needMig&&window.__pfMigrate) window.__pfMigrate(d,null,false);
     var ins=document.querySelectorAll('main input[type=text],main textarea.tw');
     (d.t||[]).forEach(function(v,i){ if(ins[i]&&v!==''){ ins[i].value=v; ins[i].dispatchEvent(new Event('input',{bubbles:true})) } });
@@ -1247,7 +1237,7 @@ window.addEventListener('load',init);init();
         });
       }
       job=job.then(function(recs){
-        d.o=2;
+        d.o=3;
         try{ localStorage.setItem(KEY,JSON.stringify(idbFailed?d:strip(d))) }catch(e){}
         return recs;
       });
@@ -1499,12 +1489,9 @@ function refreshThumbs(b){
       setTimeout(function(){refreshThumbs(b)},80);
     });
     d.appendChild(im);
-    var rl=mk('button','rot rl','\u21ba'); rl.type='button'; rl.title='Rotate left';
-    var rr=mk('button','rot rr','\u21bb'); rr.type='button'; rr.title='Rotate right';
-    function rotPhoto(k){ if(window.__pfRotate) window.__pfRotate(ph,k); setTimeout(function(){refreshThumbs(b)},260) }
-    rl.addEventListener('click',function(e){ e.stopPropagation(); rotPhoto(-1) });
-    rr.addEventListener('click',function(e){ e.stopPropagation(); rotPhoto(1) });
-    d.appendChild(rl); d.appendChild(rr);
+    var rb=mk('button','rot','\u21bb'); rb.type='button'; rb.title='Rotate 90 degrees';
+    rb.addEventListener('click',function(e){ e.stopPropagation(); if(window.__pfRotate) window.__pfRotate(ph,1); setTimeout(function(){refreshThumbs(b)},260) });
+    d.appendChild(rb);
     d.appendChild(x);
     b.thumbs.appendChild(d);
   });
